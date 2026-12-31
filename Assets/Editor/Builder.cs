@@ -23,7 +23,7 @@ public static class Builder
         PlayerSettings.insecureHttpOption = InsecureHttpOption.NotAllowed; PlayerSettings.SplashScreen.showUnityLogo = false;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "ca.g2ready.trainer"); PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "ca.g2ready.trainer");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
-        PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.forceInternetPermission = false; PlayerSettings.Android.forceSDCardPermission = false;
+        PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.forceInternetPermission = false; PlayerSettings.Android.forceSDCardPermission = false; PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.Auto;
         var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]); ps.FindProperty("activeInputHandler").intValue = 1; ps.ApplyModifiedPropertiesWithoutUndo();
 
         // Shapes are saved once and reused, so file ids stay stable in Git.

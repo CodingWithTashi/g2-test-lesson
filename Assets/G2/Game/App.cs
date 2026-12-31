@@ -21,12 +21,12 @@ namespace G2.Game
 
         void Awake()
         {
-            Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; QualitySettings.vSyncCount = 0; Platform.Prepare(); _dpi = Screen.dpi; foreach (var a in System.Environment.GetCommandLineArgs()) { if (a.StartsWith("-g2dpi=")) _dpi = float.Parse(a.Substring(7)); if (a.StartsWith("-g2shots=")) Application.runInBackground = true; }
+            Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; QualitySettings.vSyncCount = 0; Platform.Prepare(); _dpi = Screen.dpi; foreach (var a in System.Environment.GetCommandLineArgs()) { if (a.StartsWith("-g2dpi=")) _dpi = float.Parse(a.Substring(7)); if (a.StartsWith("-g2shots=") || a == "-g2touch") Application.runInBackground = true; }
             Map = RoadMap.Parse(Resources.Load<TextAsset>("Data/maps/block").text); Rules = new RuleSet(Resources.Load<TextAsset>("Data/rules").text);
             Sun(); World.Build(Map); Car = CarView.Create(transform); Car.ReducedMotion = Settings.ReducedMotion; Actors = new ActorViews(transform); Sound = Sound.Create(transform);
             var c = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); c.transform.SetParent(transform); _canvas = c.GetComponent<Canvas>(); _canvas.renderMode = RenderMode.ScreenSpaceOverlay; _safe = Ui.Node("Safe area", c.transform); Fit();
             var e = new GameObject("Events", typeof(EventSystem), typeof(InputSystemUIInputModule)); e.transform.SetParent(transform); Car.Head.gameObject.AddComponent<AudioListener>();
-            Home(); foreach (var a in System.Environment.GetCommandLineArgs()) if (a.StartsWith("-g2shots=")) StartCoroutine(new Shots(this, a.Substring(9)).Run());
+            Home(); foreach (var a in System.Environment.GetCommandLineArgs()) { if (a.StartsWith("-g2shots=")) StartCoroutine(new Shots(this, a.Substring(9)).Run()); if (a == "-g2touch") StartCoroutine(new TouchTest(this).Run()); }
         }
 
         static void Sun()

@@ -13,6 +13,8 @@ namespace G2.Game
         public DriveSession Session { get; private set; }
         public System.Action<DriveSession> Finished; public System.Action Quit;
         App _app; Mode _mode; Controls _controls; Coach _coach; ScriptedDriver _auto; Text _say, _caption, _limit, _speed; RectTransform _sayBox, _captionBox, _pause; Image _limitSign;
+        public DriverInput Last { get; private set; }
+        public Controls Pads => _controls;
         double _acc; ReplayFrame _a, _b; int _task = -1; Cue _cue; float _cueFor, _captionFor, _end = -1; bool _paused; float _curb; int _clean;
 
         public static DriveScreen Create(App app, RectTransform canvas, Mode mode, int attempt, Flaw flaw = Flaw.None, bool auto = false)
@@ -57,7 +59,7 @@ namespace G2.Game
         void Update()
         {
             if (_paused) return; float dt = Mathf.Min(Time.deltaTime, .1f);
-            var u = _auto != null ? default : _controls.Sample(dt); _acc += dt;
+            var u = _auto != null ? default : _controls.Sample(dt); Last = u; _acc += dt;
             while (_acc >= DriveSession.Dt && _end < 0)
             {
                 _acc -= DriveSession.Dt; if (_auto != null) u = _auto.Drive();

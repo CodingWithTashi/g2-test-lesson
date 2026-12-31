@@ -14,3 +14,4 @@ core-tests/bin/
 core-tests/obj/
 *.blend1
 __pycache__/
+/.utmp/

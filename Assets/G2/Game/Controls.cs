@@ -141,6 +141,8 @@ namespace G2.Game
             if (key == null) return Look.Ahead;
             return key.digit1Key.isPressed ? Look.LeftShoulder : key.digit2Key.isPressed ? Look.LeftSide : key.digit3Key.isPressed ? Look.LeftMirror : key.digit4Key.isPressed ? Look.CentreMirror : key.digit5Key.isPressed ? Look.RightMirror : key.digit6Key.isPressed ? Look.RightSide : key.digit7Key.isPressed ? Look.RightShoulder : Look.Ahead;
         }
+        /// <summary>Screen position of a control, for the touch test. depth runs from 0 at the top to 1 at the bottom.</summary>
+        public Vector2 Where(string kind, Look tap = Look.Ahead, float depth = .5f) { foreach (var p in _pads) if (p.Kind.ToString() == kind && p.Tap == tap) { var r = p.Rect.rect; return p.Rect.TransformPoint(new Vector3(r.center.x, r.yMax - r.height * depth)); } return Vector2.zero; }
         Pad Find(Kind k) { foreach (var p in _pads) if (p.Kind == k) return p; return null; }
         void Stalk(Signal s) { _stalk = _stalk == s ? Signal.Off : s; _applied = false; Platform.Tap(); }
 
