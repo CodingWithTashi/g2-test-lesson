@@ -68,7 +68,7 @@ namespace G2.Core
                     double end = Has(Flaw.RunsStop) ? 5.0 : Has(Flaw.RollsStop) ? 2.0 : 0;
                     double v = Math.Sqrt(end * end + 2 * a * Math.Max(0, d - stopAt));
                     if (v < target) { target = v; limitA = -a; }
-                    if (_scanned && idle && !_signalled && (!Has(Flaw.LateSignalOnTurn) || d < 22)) { _signal = _s.Map.Route[0].Direction; _signalled = true; }
+                    if (_scanned && _eyes.Count == 0 && t >= _lookUntil && !_signalled && (!Has(Flaw.LateSignalOnTurn) || d < 22)) { _signal = _s.Map.Route[0].Direction; _signalled = true; }
                     if (end > 0)
                     {
                         if (d < 14 && !_checked) { _checked = true; Eyes((Look.LeftSide, 0.7), (Look.RightSide, 0.7), (Look.RightShoulder, 0.85)); }

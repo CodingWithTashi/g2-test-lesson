@@ -1,0 +1,1 @@
+{ "name": "G2.Game", "rootNamespace": "G2.Game", "references": ["G2.Core", "Unity.InputSystem", "UnityEngine.UI", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"], "overrideReferences": true, "precompiledReferences": ["Newtonsoft.Json.dll"], "autoReferenced": true }

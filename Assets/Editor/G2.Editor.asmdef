@@ -1,0 +1,1 @@
+{ "name": "G2.Editor", "references": ["G2.Core", "G2.Game", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Editor"], "includePlatforms": ["Editor"] }
