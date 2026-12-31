@@ -21,7 +21,7 @@ namespace G2.Game
 
         void Awake()
         {
-            Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; QualitySettings.vSyncCount = 0; Platform.Prepare(); _dpi = Screen.dpi; foreach (var a in System.Environment.GetCommandLineArgs()) if (a.StartsWith("-g2dpi=")) _dpi = float.Parse(a.Substring(7));
+            Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; QualitySettings.vSyncCount = 0; Platform.Prepare(); _dpi = Screen.dpi; foreach (var a in System.Environment.GetCommandLineArgs()) { if (a.StartsWith("-g2dpi=")) _dpi = float.Parse(a.Substring(7)); if (a.StartsWith("-g2shots=")) Application.runInBackground = true; }
             Map = RoadMap.Parse(Resources.Load<TextAsset>("Data/maps/block").text); Rules = new RuleSet(Resources.Load<TextAsset>("Data/rules").text);
             Sun(); World.Build(Map); Car = CarView.Create(transform); Car.ReducedMotion = Settings.ReducedMotion; Actors = new ActorViews(transform); Sound = Sound.Create(transform);
             var c = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); c.transform.SetParent(transform); _canvas = c.GetComponent<Canvas>(); _canvas.renderMode = RenderMode.ScreenSpaceOverlay; _safe = Ui.Node("Safe area", c.transform); Fit();
@@ -85,14 +85,14 @@ namespace G2.Game
         IEnumerator Snap(string n) { yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes(System.IO.Path.Combine(_dir, n + ".png"), t.EncodeToPNG()); Object.Destroy(t); }
         public IEnumerator Run()
         {
-            System.IO.Directory.CreateDirectory(_dir); PlayerPrefs.DeleteAll(); _a.Home(); yield return new WaitForSeconds(.5f); yield return Snap("01_notice"); Settings.SeenNotice = true; _a.Home(); yield return new WaitForSeconds(.3f); yield return Snap("02_home");
+            System.IO.Directory.CreateDirectory(_dir); Time.captureDeltaTime = .1f; PlayerPrefs.DeleteAll(); _a.Home(); yield return new WaitForSeconds(.5f); yield return Snap("01_notice"); bool quick = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-g2b") >= 0; Settings.LayoutB = quick; Settings.TextScale = quick ? 1.3f : 1; Settings.SeenNotice = true; _a.Home(); yield return new WaitForSeconds(.3f); yield return Snap("02_home");
             var d = _a.Drive(Mode.Guided, 1, Flaw.SkipsShoulderOnLaneChange, true); DriveSession s = d.Session; bool done = false; d.Finished = x => done = true; int n = 3; var seen = new System.Collections.Generic.HashSet<string>(); yield return new WaitForSeconds(1); yield return Snap("03_start");
-            while (!done)
+            while (!done && !(quick && s.T > 12))
             {
                 string k = s.Eval.NextTask + "_" + s.Looks.Current; if (s.T > 4 && s.Looks.Settled(s.T) && (s.Looks.Current == Look.Ahead || s.T - s.Looks.All[s.Looks.All.Count - 1].Start > .42) && seen.Add(k)) yield return Snap((++n).ToString("00") + "_drive_" + k);
                 yield return null;
             }
-            _a.Review(s); yield return new WaitForSeconds(6.5f); yield return Snap("50_debrief"); Debug.Log("G2 faults: " + string.Join(" ", System.Linq.Enumerable.Select(s.Score().Faults, f => f.ToString()))); Application.Quit();
+            if (quick) { Application.Quit(); yield break; } _a.Review(s); yield return new WaitForSeconds(6.5f); yield return Snap("50_debrief"); Debug.Log("G2 faults: " + string.Join(" ", System.Linq.Enumerable.Select(s.Score().Faults, f => f.ToString()))); Application.Quit();
         }
     }
 }

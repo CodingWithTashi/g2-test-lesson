@@ -37,7 +37,7 @@ namespace G2.Game
                 case "round": { var q = new Vector2(Mathf.Abs(p.x), Mathf.Abs(p.y)) - Vector2.one * 30; return new Vector2(Mathf.Max(q.x, 0), Mathf.Max(q.y, 0)).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0) - 32; }
                 case "octagon": return Poly(8, 58, 0);
                 case "triangle": return Poly(3, 34, -Mathf.PI / 2 + Mathf.PI / 3 * 0);
-                case "arrow": return Mathf.Max(Mathf.Min(Mathf.Max(Mathf.Abs(p.y) - 18, Mathf.Max(-p.x - 0, p.x - 56)), Mathf.Max(-p.x - 56, Mathf.Abs(p.y) * .72f - p.x * .72f * 1.0f - 40)), -p.x - 56);
+                case "arrow": return Mathf.Min(Mathf.Max(Mathf.Abs(p.y) - 17, Mathf.Max(-p.x - 4, p.x - 56)), Mathf.Max(p.x, (Mathf.Abs(p.y) - (p.x + 58) * .85f) * .76f));
                 case "tick": return Mathf.Min(Seg(new Vector2(-40, 0), new Vector2(-12, -30), 9), Seg(new Vector2(-12, -30), new Vector2(42, 34), 9));
                 case "cross": return Mathf.Min(Seg(new Vector2(-34, -34), new Vector2(34, 34), 9), Seg(new Vector2(-34, 34), new Vector2(34, -34), 9));
                 default: return -1;

@@ -8,8 +8,8 @@ namespace G2.Game
     /// <summary>The player's car: cabin, wheel, speedometer, three working mirrors and the driver's head.</summary>
     public sealed class CarView : MonoBehaviour
     {
-        public static readonly Vector3 Eye = new Vector3(-.37f, 1.19f, 1.25f);
-        static readonly Vector3[] MirrorAt = { new Vector3(-.98f, .93f, 1.945f), new Vector3(0, 1.275f, 1.70f), new Vector3(.98f, .93f, 1.945f) };
+        public static readonly Vector3 Eye = new Vector3(-.37f, 1.19f, 1.10f);
+        static readonly Vector3[] MirrorAt = { new Vector3(-.98f, .93f, 1.945f), new Vector3(-.02f, 1.325f, 1.72f), new Vector3(.98f, .93f, 1.945f) };
         static readonly Vector2[] MirrorSize = { new Vector2(.195f, .135f), new Vector2(.25f, .068f), new Vector2(.195f, .135f) };
         static readonly float[] MirrorYaw = { 180 + 9, 180, 180 - 10 }, MirrorFov = { 21, 24, 24 };
 
@@ -39,14 +39,14 @@ namespace G2.Game
             _tailMat = Glow(new Color(.75f, .06f, .05f)); var paint = Mat.Get("paint");
             Mat.Model("cabin", transform, null, Mat.CabinLayer, false);
             Mat.Model("sedan", transform, new Dictionary<string, Material> { ["lampr"] = _tailMat, ["paint"] = paint }, Mat.ShellLayer);
-            var pivot = new GameObject("Wheel pivot").transform; pivot.SetParent(transform, false); pivot.localPosition = new Vector3(-.37f, .845f, 1.70f); pivot.localRotation = Quaternion.Euler(24, 0, 0);
+            var pivot = new GameObject("Wheel pivot").transform; pivot.SetParent(transform, false); pivot.localPosition = new Vector3(-.37f, .81f, 1.70f); pivot.localRotation = Quaternion.Euler(24, 0, 0);
             _wheel = new GameObject("Wheel turn").transform; _wheel.SetParent(pivot, false); Mat.Model("wheel", _wheel, null, Mat.CabinLayer, false);
 
             Head = new GameObject("Head camera").AddComponent<Camera>(); Head.transform.SetParent(transform, false); Head.transform.localPosition = Eye; Head.nearClipPlane = .06f; Head.farClipPlane = 420; Head.cullingMask = ~((1 << Mat.ShellLayer) | (1 << Mat.OverlayLayer));
             Head.fieldOfView = _fov = BaseFov; var d = Head.GetUniversalAdditionalCameraData(); d.renderPostProcessing = false; d.antialiasing = AntialiasingMode.None;
             for (int i = 0; i < 3; i++)
             {
-                var rt = new RenderTexture(i == 1 ? 640 : 512, i == 1 ? 176 : 354, 16) { antiAliasing = 2, name = "Mirror " + i };
+                var rt = new RenderTexture(i == 1 ? 768 : 640, i == 1 ? 208 : 443, 24) { name = "Mirror " + i };
                 var c = Mirrors[i] = new GameObject("Mirror camera " + i).AddComponent<Camera>(); c.transform.SetParent(transform, false); c.transform.localPosition = MirrorAt[i] + (i == 1 ? Vector3.zero : Vector3.back * .1f); c.transform.localRotation = Quaternion.Euler(i == 1 ? 3 : 2.5f, MirrorYaw[i], 0);
                 float aspect = MirrorSize[i].x / MirrorSize[i].y; c.aspect = aspect; c.fieldOfView = 2 * Mathf.Atan(Mathf.Tan(MirrorFov[i] * Mathf.Deg2Rad / 2) / aspect) * Mathf.Rad2Deg; c.nearClipPlane = i == 1 ? .1f : .05f; c.farClipPlane = 160; c.targetTexture = rt; c.enabled = false;
                 c.cullingMask = i == 1 ? ~((1 << Mat.ShellLayer) | (1 << Mat.OverlayLayer)) : ~((1 << Mat.CabinLayer) | (1 << Mat.OverlayLayer)); c.GetUniversalAdditionalCameraData().renderShadows = false;
@@ -57,8 +57,8 @@ namespace G2.Game
             }
 
             // Instruments: a needle-free digital speed, the gear and the signal arrows, seen through the wheel.
-            _speed = Label("--", new Vector3(-.37f, .985f, 1.925f), .028f); _gear = Label("D", new Vector3(-.27f, .982f, 1.925f), .016f);
-            Color g = new Color(.2f, .85f, .35f); _leftTell = Tell(-.475f, "◄", g); _rightTell = Tell(-.265f + .0f, "►", g);
+            _speed = Label("--", new Vector3(-.37f, .985f, 1.925f), .028f); _gear = Label("D", new Vector3(-.225f, .982f, 1.925f), .018f);
+            Color g = new Color(.2f, .85f, .35f); _leftTell = Tell(-.47f, "◄", g); _rightTell = Tell(-.27f, "►", g);
         }
 
         TextMesh Label(string s, Vector3 at, float size)
@@ -78,7 +78,7 @@ namespace G2.Game
             // Yaw, pitch, field of view as a share of normal.
             if (l >= Look.LeftMirror && l <= Look.RightMirror)
             {
-                var d = MirrorAt[(int)l - 1] - Eye; float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg; return new Vector3(yaw * .92f, pitch * .8f, .52f);
+                var d = MirrorAt[(int)l - 1] - Eye; float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg; return new Vector3(yaw * .97f, pitch * .9f, l == Look.CentreMirror ? .44f : .36f);
             }
             switch (l)
             {

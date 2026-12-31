@@ -230,6 +230,8 @@ namespace G2.Core
             if (Math.Abs(left) > _r.Num("lane.drift_start_mps")) JudgeLaneChange(t, left > 0 ? Signal.Left : Signal.Right, looks);
         }
 
+        static void AddCause(Fault f, Fault c) { if (!f.Causes.Any(x => x.Code == c.Code && x.Side == c.Side)) f.Causes.Add(c); }
+
         /// <summary>
         /// The final list. A smaller mistake that led to a crash or a forced brake becomes its cause, and one
         /// moment produces one critical mistake at most, so nothing is counted twice.
@@ -244,10 +246,10 @@ namespace G2.Core
                 if (used.TryGetValue(span.Id, out var first))
                 {
                     if (f.Code != "collision") { list.Remove(f); continue; }
-                    list.Remove(first); f.Causes.AddRange(first.Causes); f.Side = first.Side;
+                    list.Remove(first); foreach (var c in first.Causes) AddCause(f, c); f.Side = first.Side;
                 }
                 used[span.Id] = f;
-                foreach (var c in list.Where(x => x.Event == span.Id).ToList()) { f.Causes.Add(c); list.Remove(c); if (f.Side == Signal.Off) f.Side = c.Side; }
+                foreach (var c in list.Where(x => x.Event == span.Id).ToList()) { AddCause(f, c); list.Remove(c); if (f.Side == Signal.Off) f.Side = c.Side; }
             }
             return list;
         }

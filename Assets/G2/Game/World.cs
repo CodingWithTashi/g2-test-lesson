@@ -41,7 +41,7 @@ namespace G2.Game
 
         public static GameObject Model(string name, Transform parent, Dictionary<string, Material> swap = null, int layer = 0, bool shadows = true)
         {
-            var go = Object.Instantiate(Resources.Load<GameObject>("Models/" + name), parent); go.name = name;
+            var go = Object.Instantiate(Resources.Load<GameObject>("Models/" + name), parent); go.name = name; go.transform.localRotation = Quaternion.Euler(0, 180, 0) * go.transform.localRotation;   // Blender's forward arrives as -Z
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
                 string key = r.name.Split('.')[0]; r.sharedMaterial = swap != null && swap.TryGetValue(key, out var m) ? m : Get(key);
@@ -147,8 +147,8 @@ namespace G2.Game
             }
             for (int k = 0; k < 30; k++)
             {
-                float x = -268 + k * 22; House(x, 24 + R(0, 3), 180); Tree(x + 9, 13 + R(0, 3)); Tree(x + R(-6, 6), 40 + R(0, 6));
-                if (Mathf.Abs(x) > 34) { House(x + 5, -24 - R(0, 3), 0); Tree(x - 5, -13 - R(0, 3)); }
+                float x = -268 + k * 22; House(x, 24 + R(0, 3), 0); Tree(x + 9, 13 + R(0, 3)); Tree(x + R(-6, 6), 40 + R(0, 6));
+                if (Mathf.Abs(x) > 34) { House(x + 5, -24 - R(0, 3), 180); Tree(x - 5, -13 - R(0, 3)); }
                 Post(wood, new Vec2(x + 4, 8.6), 9, .26f); wood.Box(new Vector3(x + 4, 8.3f, 8.6f), new Vector3(.12f, .12f, 2.2f));
             }
             road.Build("Road", Mat.Get("asphalt"), root); curb.Build("Curb", Mat.Get("curb"), root); walk.Build("Sidewalk", Mat.Get("concrete"), root); grass.Build("Grass", Mat.Get("grass"), root);

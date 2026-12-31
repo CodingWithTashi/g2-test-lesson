@@ -16,7 +16,7 @@ namespace G2.Game
         void Begin(App app, RectTransform root, DriveSession s)
         {
             _app = app; _s = s; _root = root; _sheet = s.Score(); _fixes = _sheet.TopFixes(); var bg = Ui.Box("Background", root, Ui.Asphalt900, null); bg.rectTransform.anchorMin = Vector2.zero; bg.rectTransform.anchorMax = Vector2.one; bg.rectTransform.offsetMin = Vector2.one * -200; bg.rectTransform.offsetMax = Vector2.one * 200;
-            _driverRt = new RenderTexture(960, 540, 24) { antiAliasing = 2 }; _overRt = new RenderTexture(720, 540, 24) { antiAliasing = 2 };
+            _driverRt = new RenderTexture(1280, 720, 24); _overRt = new RenderTexture(960, 720, 24);
             _over = new GameObject("Overhead camera").AddComponent<Camera>(); _over.transform.SetParent(app.transform); _over.orthographic = true; _over.orthographicSize = 13; _over.farClipPlane = 80; _over.cullingMask = ~(1 << Mat.CabinLayer); _over.targetTexture = _overRt; _over.enabled = false;
             _gaze = Cone(Ui.Yellow, .75f); _want = Cone(Ui.Overcast100, .55f); Page();
         }

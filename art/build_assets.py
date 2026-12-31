@@ -77,7 +77,7 @@ def cabin():
     bm = bmesh.new(); g = [(.14, .57, 1.385), (.45, .6, 1.415), (1.15, .6, 1.42), (1.52, .57, 1.39)]; a = [bm.verts.new((w, y, z)) for y, w, z in g]; b = [bm.verts.new((-w, y, z)) for y, w, z in g]
     for i in range(3): bm.faces.new((a[i], b[i], b[i + 1], a[i + 1]))
     obj("roofliner", bm, "headliner"); beam("header", (-.57, 1.52, 1.39), (.57, 1.52, 1.39), .05, .05, "headliner")
-    cyl("mirrorstem", (0, 1.70, 1.36), .012, .1, "dark", "Z", 8)
+    cyl("mirrorstem", (-.02, 1.70, 1.385), .010, .07, "dark", "Z", 8)
     for s in (1, -1): box("mirrorcase", (s * .98, 1.985, .93), (.225, .07, .165), "paint", .03)
 
 def wheel():

@@ -30,9 +30,9 @@ namespace G2.Game
 
         Pad Add(Transform root, Kind k, string text, float ax, float ay, float x, float y, float w, float h, Look tap = Look.Ahead, Look hold = Look.Ahead)
         {
-            var f = Ui.Box(k + " " + tap, root, Ui.Fade(Ui.Asphalt900, .46f)); f.rectTransform.At(ax, ay, x, y, w, h);
-            var ring = Ui.Box("Edge", f.transform, Ui.Yellow, null); ring.rectTransform.At(.5f, 0, 0, 5, w - 24, 4); ring.enabled = false;
-            var t = Ui.Label(f.transform, text, 14, Ui.Overcast100, true, TextAnchor.MiddleCenter); t.rectTransform.Fill(2, 2, 2, 2); t.fontSize = 14; t.lineSpacing = .9f;
+            var ring = Ui.Box("Edge", root, Ui.Yellow); ring.rectTransform.At(ax, ay, x + (ax > .5f ? 4 : -4), y - 4, w + 8, h + 8); ring.enabled = false;
+            var f = Ui.Box(k + " " + tap, root, Ui.Fade(Ui.Asphalt900, .58f)); f.rectTransform.At(ax, ay, x, y, w, h);
+            var t = Ui.Label(f.transform, text, 14, Ui.Overcast100, true, TextAnchor.MiddleCenter); t.rectTransform.Fill(2, 2, 2, 2); t.fontSize = 14; t.supportRichText = true; t.lineSpacing = .9f;
             var p = new Pad { Kind = k, Tap = tap, Hold = hold == Look.Ahead ? tap : hold, Rect = f.rectTransform, Face = f, Ring = ring, Word = t }; _pads.Add(p); return p;
         }
 
@@ -47,16 +47,16 @@ namespace G2.Game
             var br = Add(r, Kind.Brake, "Brake", 1, 0, -80, 6, 100, 138); _brakeFill = Level(br, Ui.Overcast300);
             var g = Add(r, Kind.Gas, "Gas", 1, 0, -8, 6, 66, 138); _gasFill = Level(g, Ui.Overcast300);
 
-            string sh = Str.Get("pad.shoulder"), mi = Str.Get("pad.mirror");
+            string mi = Str.Get("pad.mirror");
             if (!b)
             {
-                Add(r, Kind.Look, sh, 0, 0, 8, 214, 84, 72, Look.LeftSide, Look.LeftShoulder); Add(r, Kind.Look, mi, 0, 0, 96, 214, 84, 72, Look.LeftMirror);
-                Add(r, Kind.Look, sh, 1, 0, -8, 150, 84, 72, Look.RightSide, Look.RightShoulder); Add(r, Kind.Look, mi, 1, 0, -96, 150, 84, 72, Look.RightMirror); Add(r, Kind.Look, Str.Get("pad.centre"), 1, 0, -8, 228, 172, 56, Look.CentreMirror);
+                Add(r, Kind.Look, Str.Get("pad.lshoulder"), 0, 0, 8, 214, 84, 72, Look.LeftSide, Look.LeftShoulder); Add(r, Kind.Look, mi, 0, 0, 96, 214, 84, 72, Look.LeftMirror);
+                Add(r, Kind.Look, Str.Get("pad.rshoulder"), 1, 0, -8, 150, 84, 72, Look.RightSide, Look.RightShoulder); Add(r, Kind.Look, mi, 1, 0, -96, 150, 84, 72, Look.RightMirror); Add(r, Kind.Look, Str.Get("pad.centre"), 1, 0, -8, 228, 172, 56, Look.CentreMirror);
             }
             else
             {
                 Add(r, Kind.Look, Str.Get("pad.lshoulder"), 1, 0, -96, 150, 84, 64, Look.LeftSide, Look.LeftShoulder); Add(r, Kind.Look, Str.Get("pad.rshoulder"), 1, 0, -8, 150, 84, 64, Look.RightSide, Look.RightShoulder);
-                Add(r, Kind.Look, Str.Get("pad.lmirror"), 1, 0, -128, 220, 64, 64, Look.LeftMirror); Add(r, Kind.Look, Str.Get("pad.centre"), 1, 0, -68, 220, 56, 64, Look.CentreMirror); Add(r, Kind.Look, Str.Get("pad.rmirror"), 1, 0, 0, 220, 64, 64, Look.RightMirror);
+                Add(r, Kind.Look, Str.Get("pad.lmirror"), 1, 0, -144, 222, 64, 64, Look.LeftMirror); Add(r, Kind.Look, Str.Get("pad.centre"), 1, 0, -76, 222, 64, 64, Look.CentreMirror); Add(r, Kind.Look, Str.Get("pad.rmirror"), 1, 0, -8, 222, 64, 64, Look.RightMirror);
             }
         }
         static Image Level(Pad p, Color c)
@@ -165,10 +165,10 @@ namespace G2.Game
             foreach (var p in _pads)
             {
                 if (p.Kind == Kind.Wheel) continue; bool on = p.Finger >= 0 || p.Kind == Kind.SignalLeft && _stalk == Signal.Left || p.Kind == Kind.SignalRight && _stalk == Signal.Right;
-                bool lit = on && p.Kind >= Kind.Look; p.Face.color = lit ? Ui.Fade(Ui.Yellow, .92f) : Ui.Fade(Ui.Asphalt900, .46f); p.Word.color = lit ? Ui.Asphalt900 : Ui.Overcast100;
+                bool lit = on && p.Kind >= Kind.Look; p.Face.color = lit ? Ui.Fade(Ui.Yellow, .92f) : p.Ring.enabled ? Ui.Asphalt900 : Ui.Fade(Ui.Asphalt900, .58f); p.Word.color = lit ? Ui.Asphalt900 : Ui.Overcast100;
             }
         }
         /// <summary>For the demonstration, show what the driver is doing on the same controls.</summary>
-        public void Mimic(in DriverInput u) { _stalk = u.Signal; double e = 1 + 1.4 * System.Math.Pow(_car.Speed / 14, 2); foreach (var p in _pads) if (p.Kind == Kind.Look) p.Finger = u.Look != Look.Ahead && (p.Tap == u.Look || p.Hold == u.Look) ? 0 : -1; Paint(MathG.Clamp(u.Steer * e, -1, 1), u.Gas, u.Brake); foreach (var p in _pads) p.Finger = -1; }
+        public void Mimic(in DriverInput u) { _stalk = _car.Signal; double e = 1 + 1.4 * System.Math.Pow(_car.Speed / 14, 2); foreach (var p in _pads) if (p.Kind == Kind.Look) p.Finger = u.Look != Look.Ahead && (p.Tap == u.Look || p.Hold == u.Look) ? 0 : -1; Paint(MathG.Clamp(u.Steer * e, -1, 1), u.Gas, u.Brake); foreach (var p in _pads) p.Finger = -1; }
     }
 }
