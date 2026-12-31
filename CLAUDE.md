@@ -14,7 +14,7 @@ First-person trainer for the Ontario G2 road test. Android first; keep everythin
 - `python3 tools/make_docs.py` rebuilds `docs/RULES.md` and `docs/ROUTE_SIGN_CHECKLIST.md` after a data change.
 
 ## Rules
-- No Android-only code outside `Assets/G2/Platform/`.
+- No Android-only code outside `Assets/G2/Game/Platform/`.
 - Never show a pass probability or "you will pass". Never ask for a real licence number.
 - Never say a feature works unless it was run. Name the device or test.
 - No keystores, passwords or tokens in the repo.

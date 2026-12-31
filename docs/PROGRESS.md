@@ -8,24 +8,21 @@ Last updated 2026-12-31.
 - C# core: car, traffic, observation engine, turn, stop and lane-change judging, scoring, replay clips, 19 kinds of scripted mistake.
 - `dotnet test core-tests` passes on .NET 8, on Linux.
 
-## Waiting for the owner
-- Select "G2 Ready (Unity)" in Project settings. New threads then run in it.
-- Whether to create a private GitHub repository `g2-ready`. Not answered yet. Do not create it without a yes.
+- Unity side written: street, cabin, three mirrors, touch controls A and B, prompts, sound, voice, debrief with replay, builder. **It compiles against Unity's libraries but has never run.**
+- Unity 6.3 LTS (6000.3.31f1) installs on the cloud machine with the Unity CLI. Android support is not installed yet.
 
-## Next: start here in the new environment
-1. Restore: `git clone /mnt/project-files/g2ready/g2ready.bundle g2ready`, then `dotnet test core-tests` (34 tests).
-2. Install the Unity CLI and check that sign-in and the licence work **before anything else**.
-   - The browser sign-in may return to `localhost`, which the owner's browser cannot reach on a cloud machine. Not tested.
-   - Service accounts have no Personal licence, according to the unity-cli-actions README.
-   - Never ask for the Unity password in chat. If the licence cannot be activated, stop and offer the owner's computer, then Godot 4.
-3. Install the newest Unity 6.3 LTS with Android support (SDK, NDK r27c, JDK 17).
-4. Phase 0: Unity project at the repo root, `Builder.BuildAndroid`, empty APK. No emulator can run without `/dev/kvm`, so the owner's phone is the first real test. Say so.
-5. Phase 1: draw the practice block from `maps/block.json`, touch controls, three mirrors, debrief with replay. Inspect screenshots from a Linux player or the editor under Xvfb.
-6. Measure mirror cost on the phone before any large map. Compare control layouts A and B.
-7. After each step, commit and refresh the bundle in `/mnt/project-files/g2ready/`.
+## Waiting for the owner
+- Accept the Unity Personal, Unity Editor and Android SDK terms (decision card).
+- Sign in to Unity. `unity auth login --insecure-storage` prints a link that works from any device for about 10 minutes, so send it only when the owner is ready.
+
+## Next
+1. After the owner accepts: put `<editor>/Data/Resources/Licensing/Client` on PATH (the CLI cannot download its own copy, that host is blocked), then `unity license activate --personal --accept-eula`, `unity terms accept 6000.3.31f1 --yes`, `unity install-modules` for Android with child modules.
+2. Run `Builder.BuildLinux`, then the player under Xvfb with `-g2shots=<dir> -g2dpi=420`. Inspect every picture and fix what looks wrong.
+3. Run `Builder.BuildAndroid`. No emulator can run without `/dev/kvm`, so the owner's phone is the first real test. Say so.
+4. Send the APK and wait for feedback on the controls. Compare layouts A and B, and measure mirror cost on the phone.
 
 ## Known issues
-- No Unity code exists yet. No APK exists. Nothing has run on a phone or inside Unity.
+- No APK exists. Nothing has run on a phone or inside Unity.
 - The core covers one stop sign, one right turn and one lane change. Signals, left turns, all-way stops, pedestrians and parking are not written.
 - Every scoring threshold marked `game_estimate` in RULES.md needs tuning with real players.
 - The core has no crash physics: a wheel past the curb is recorded, but the car is not pushed back.

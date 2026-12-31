@@ -13,3 +13,8 @@
 | 9 | 2026-12-31 | Parallel parking teaches "60 cm at least, about 1 m is comfortable". | Two handbook chapters give different numbers. |
 | 10 | 2026-12-31 | Owner chose "Unity in a cloud environment". The environment is "G2 Ready (Unity)". | Decision card. Godot stays the fallback and needs the owner's yes. |
 | 11 | 2026-12-31 | Prove the Unity licence before writing any Unity code. | Unity's manual says Personal can only be activated in Unity Hub. If it fails here, the Unity work moves to the owner's computer. |
+| 12 | 2026-12-31 | The project lives in the public repository `g2-test-lesson`. | Owner's choice on a decision card. |
+| 13 | 2026-12-31 | The street, screens and sounds are built in code from the map data. Only cars, cabin, houses and trees come from Blender. | What the player sees is exactly what the scoring judges, and everything rebuilds from text files. |
+| 14 | 2026-12-31 | Mirrors are real 3D mirrors. The touch targets sit at the thumbs, not on the mirrors. | From the driver's seat the right mirror is about 60 degrees to the side, so it is off screen until the head turns. |
+| 15 | 2026-12-31 | Releasing a pedal coasts at once. Only a look within 0.3 s brings the pedal back, for up to 1 s. | A plain hold would delay every brake release. |
+| 16 | 2026-12-31 | Prompts come from `Coach` in the core, separate from scoring. | They can be tested, and prompts can never change a score. |
