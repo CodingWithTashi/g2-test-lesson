@@ -11,3 +11,5 @@
 | 7 | 2026-12-31 | Missing signal and stopping past the line are scored as major. Missed mirror and missed look are minor. | The brief's lists do not cover them. All are game estimates. |
 | 8 | 2026-12-31 | Local streets off Eringate Dr use 30 km/h. | City of Toronto By-law 1405-2025. The older guides pre-date it. Still to be confirmed on the street. |
 | 9 | 2026-12-31 | Parallel parking teaches "60 cm at least, about 1 m is comfortable". | Two handbook chapters give different numbers. |
+| 10 | 2026-12-31 | Owner chose "Unity in a cloud environment". The environment is "G2 Ready (Unity)". | Decision card. Godot stays the fallback and needs the owner's yes. |
+| 11 | 2026-12-31 | Prove the Unity licence before writing any Unity code. | Unity's manual says Personal can only be activated in Unity Hub. If it fails here, the Unity work moves to the owner's computer. |

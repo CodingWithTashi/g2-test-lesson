@@ -9,14 +9,20 @@ Last updated 2026-12-31.
 - `dotnet test core-tests` passes on .NET 8, on Linux.
 
 ## Waiting for the owner
-- Where to build. Unity's download and licence sites are blocked on the cloud machine.
-- Whether to create a private GitHub repository.
+- Select "G2 Ready (Unity)" in Project settings. New threads then run in it.
+- Whether to create a private GitHub repository `g2-ready`. Not answered yet. Do not create it without a yes.
 
-## Next
-1. Phase 0: Unity project, `Builder.BuildAndroid`, empty APK on a phone.
-2. Phase 1: draw the practice block from `maps/block.json`, touch controls, three mirrors, debrief with replay.
-3. Measure mirror cost on the phone before any large map.
-4. Compare control layouts A and B.
+## Next: start here in the new environment
+1. Restore: `git clone /mnt/project-files/g2ready/g2ready.bundle g2ready`, then `dotnet test core-tests` (34 tests).
+2. Install the Unity CLI and check that sign-in and the licence work **before anything else**.
+   - The browser sign-in may return to `localhost`, which the owner's browser cannot reach on a cloud machine. Not tested.
+   - Service accounts have no Personal licence, according to the unity-cli-actions README.
+   - Never ask for the Unity password in chat. If the licence cannot be activated, stop and offer the owner's computer, then Godot 4.
+3. Install the newest Unity 6.3 LTS with Android support (SDK, NDK r27c, JDK 17).
+4. Phase 0: Unity project at the repo root, `Builder.BuildAndroid`, empty APK. No emulator can run without `/dev/kvm`, so the owner's phone is the first real test. Say so.
+5. Phase 1: draw the practice block from `maps/block.json`, touch controls, three mirrors, debrief with replay. Inspect screenshots from a Linux player or the editor under Xvfb.
+6. Measure mirror cost on the phone before any large map. Compare control layouts A and B.
+7. After each step, commit and refresh the bundle in `/mnt/project-files/g2ready/`.
 
 ## Known issues
 - No Unity code exists yet. No APK exists. Nothing has run on a phone or inside Unity.
