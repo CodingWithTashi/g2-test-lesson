@@ -1,0 +1,841 @@
+{
+ "meta": {
+  "confidence_levels": {
+   "official": "Read on an official page on checked_on.",
+   "official_g_test": "Official, but written for the full G test and used here as the technique standard.",
+   "game_estimate": "This game's own number. Not from DriveTest or MTO.",
+   "unverified": "Not confirmed. Do not present as fact."
+  }
+ },
+ "rules": {
+  "testday.arrive_early_min": {
+   "value": 30,
+   "unit": "min",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "testday.examiner_late_min": {
+   "value": 30,
+   "unit": "min",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false,
+   "note": "After this long past the appointment time, go back in to Counter A."
+  },
+  "testday.late_go_to": {
+   "value": "Counter A",
+   "unit": "",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "testday.checkin": {
+   "value": "self-serve kiosk inside the centre, usually",
+   "unit": "",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "testday.bring": {
+   "value": [
+    "current driver's licence",
+    "printed road test confirmation email",
+    "glasses or contact lenses if needed",
+    "enough fuel"
+   ],
+   "unit": "",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "testday.no_passengers_or_pets": {
+   "value": true,
+   "unit": "",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "testday.cameras_disabled": {
+   "value": true,
+   "unit": "",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false,
+   "note": "If a built-in recorder cannot be disabled, confirm verbally that it is not recording the cabin or examiner."
+  },
+  "testday.duration_min": {
+   "value": 20,
+   "unit": "min",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false,
+   "note": "Approximate."
+  },
+  "testday.includes": {
+   "value": [
+    "parallel parking",
+    "roadside stop",
+    "three-point turn",
+    "residential driving"
+   ],
+   "unit": "",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "testday.retest_wait_days": {
+   "value": 10,
+   "unit": "days",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "testday.temporary_licence_days": {
+   "value": 90,
+   "unit": "days",
+   "source": "https://drivetest.ca/tests/road-tests/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false,
+   "note": "After a pass, go back inside to apply the result."
+  },
+  "testday.no_coaching": {
+   "value": true,
+   "unit": "",
+   "source": "project brief (docs/SPEC.md)",
+   "checked_on": "2026-12-31",
+   "confidence": "unverified",
+   "used_in_scoring": false,
+   "note": "Not found on the DriveTest page when re-read. Taught as normal examiner practice."
+  },
+  "vehicle.out_of_order_fee_lost_pct": {
+   "value": 50,
+   "unit": "%",
+   "source": "https://drivetest.ca/tests/road-test-vehicle-requirements/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "vehicle.out_of_order_faults": {
+   "value": [
+    "turn signal",
+    "brake light",
+    "headlights or tail lights",
+    "horn",
+    "speedometer",
+    "foot brake",
+    "door will not open or close",
+    "seat belt missing or not working",
+    "mirror missing",
+    "windshield cracked or damaged",
+    "flat or temporary tire",
+    "defective tire",
+    "plate loose or missing",
+    "wipers or washer fluid (when weather needs them)",
+    "defroster (when weather needs it)"
+   ],
+   "unit": "",
+   "source": "https://drivetest.ca/tests/road-test-vehicle-requirements/",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "follow.gap_min_s": {
+   "value": 2,
+   "unit": "s",
+   "source": "https://www.ontario.ca/book/export/html/80362",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": true,
+   "note": "Minimum in ideal conditions; more in bad weather."
+  },
+  "follow.gap_test_s": {
+   "value": 3,
+   "unit": "s",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": false,
+   "note": "Handbook gives two to three seconds."
+  },
+  "scan.look_ahead_s": {
+   "value": [
+    12,
+    15
+   ],
+   "unit": "s",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": false
+  },
+  "scan.mirror_interval_s": {
+   "value": [
+    5,
+    10
+   ],
+   "unit": "s",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": true,
+   "note": "Upper end is used for the mirror rhythm check."
+  },
+  "start.go_within_s": {
+   "value": 5,
+   "unit": "s",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": true,
+   "note": "Handbook: within four to five seconds once safe."
+  },
+  "stop.position_order": {
+   "value": [
+    "stop line",
+    "crosswalk",
+    "sidewalk edge",
+    "intersection edge"
+   ],
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/stopping",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": true
+  },
+  "order.slow_or_turn": {
+   "value": [
+    "mirrors",
+    "blind_spot",
+    "signal",
+    "slow"
+   ],
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": true,
+   "note": "Do not signal too early if vehicles are waiting to enter from side roads or driveways."
+  },
+  "order.lane_change": {
+   "value": [
+    "mirrors",
+    "signal",
+    "blind_spot",
+    "move",
+    "cancel_signal"
+   ],
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": true
+  },
+  "turn.left_wait_wheels_straight": {
+   "value": true,
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": false,
+   "note": "From the brief; wording not re-read."
+  },
+  "turn.right_lane": {
+   "value": "finish in the lane closest to the right side",
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/changing-directions",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": true
+  },
+  "turn.left_lane": {
+   "value": "begin and end in the far left lane in your direction",
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/changing-directions",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "roadside.clear_view_m": {
+   "value": 150,
+   "unit": "m",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": false
+  },
+  "roadside.curb_max_cm": {
+   "value": 30,
+   "unit": "cm",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": false
+  },
+  "parallel.side_gap_min_cm": {
+   "value": 60,
+   "unit": "cm",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": false,
+   "note": "The parking chapter says about one metre between the vehicles; both are taught."
+  },
+  "parallel.side_gap_parking_chapter_cm": {
+   "value": 100,
+   "unit": "cm",
+   "source": "https://ontario.ca/document/official-mto-drivers-handbook/parking-along-roadways",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "parallel.space_length_ratio": {
+   "value": 1.5,
+   "unit": "x car length",
+   "source": "https://ontario.ca/document/official-mto-drivers-handbook/parking-along-roadways",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "threepoint.curb_max_cm": {
+   "value": 30,
+   "unit": "cm",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/level-two-road-test",
+   "checked_on": "2026-12-31",
+   "confidence": "official_g_test",
+   "used_in_scoring": false
+  },
+  "hill.uphill_curb": {
+   "value": "left",
+   "unit": "",
+   "source": "https://ontario.ca/document/official-mto-drivers-handbook/parking-along-roadways",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "hill.uphill_no_curb": {
+   "value": "right",
+   "unit": "",
+   "source": "https://ontario.ca/document/official-mto-drivers-handbook/parking-along-roadways",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "hill.downhill": {
+   "value": "right",
+   "unit": "",
+   "source": "https://ontario.ca/document/official-mto-drivers-handbook/parking-along-roadways",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "parking.view_min_m": {
+   "value": 125,
+   "unit": "m",
+   "source": "https://ontario.ca/document/official-mto-drivers-handbook/parking-along-roadways",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "parking.hydrant_m": {
+   "value": 3,
+   "unit": "m",
+   "source": "https://ontario.ca/document/official-mto-drivers-handbook/parking-along-roadways",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "parking.intersection_m": {
+   "value": 9,
+   "unit": "m",
+   "source": "https://ontario.ca/document/official-mto-drivers-handbook/parking-along-roadways",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "parking.signal_intersection_m": {
+   "value": 15,
+   "unit": "m",
+   "source": "https://ontario.ca/document/official-mto-drivers-handbook/parking-along-roadways",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "uturn.view_min_m": {
+   "value": 150,
+   "unit": "m",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/changing-directions",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.right_on_red": {
+   "value": "Allowed after a complete stop and once the way is clear, unless a sign prohibits it.",
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/traffic-lights",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.amber": {
+   "value": "Stop if you can do so safely. Otherwise go through with caution.",
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/traffic-lights",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.signals_dark": {
+   "value": "Treat as an all-way stop.",
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/traffic-lights",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.allway_first": {
+   "value": "First vehicle to stop completely goes first.",
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/driving-through-intersections",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.allway_tie": {
+   "value": "If two stop together, the vehicle on the left yields to the vehicle on the right.",
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/driving-through-intersections",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.crossover": {
+   "value": "Stop and yield the whole roadway. Go only when pedestrians and crossing guards are safely on the sidewalk.",
+   "unit": "",
+   "source": "https://www.ontario.ca/page/driving-near-pedestrian-crossovers-and-school-crossings",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.crossover_no_pass_m": {
+   "value": 30,
+   "unit": "m",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/stopping",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.school_bus_behind_m": {
+   "value": 20,
+   "unit": "m",
+   "source": "https://www.ontario.ca/page/school-bus-safety",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false,
+   "note": "Stop when the red lights flash or the stop arm is out."
+  },
+  "law.school_bus_median": {
+   "value": "With a median, only traffic behind the bus must stop.",
+   "unit": "",
+   "source": "https://www.ontario.ca/page/school-bus-safety",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.cyclist_pass_m": {
+   "value": 1,
+   "unit": "m",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/sharing-road-other-road-users",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false,
+   "note": "Where practical."
+  },
+  "law.bus_bay": {
+   "value": "Let a bus signalling left out of a bus bay back into traffic.",
+   "unit": "",
+   "source": "https://www.ontario.ca/document/official-mto-drivers-handbook/sharing-road-other-road-users",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.emergency": {
+   "value": "Signal, move to the right side clear of any intersection, and stop.",
+   "unit": "",
+   "source": "https://www.ontario.ca/page/driving-near-emergency-vehicles",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.fire_follow_m": {
+   "value": 150,
+   "unit": "m",
+   "source": "https://www.ontario.ca/page/driving-near-emergency-vehicles",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.move_over": {
+   "value": "For a stopped emergency vehicle, slow down and leave one lane of space if safe.",
+   "unit": "",
+   "source": "https://www.ontario.ca/page/driving-near-emergency-vehicles",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "law.default_city_limit_kmh": {
+   "value": 50,
+   "unit": "km/h",
+   "source": "https://www.ontario.ca/book/export/html/80362",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false,
+   "note": "Where no limit is posted."
+  },
+  "sign.stop_size_cm": {
+   "value": 60,
+   "unit": "cm",
+   "source": "https://www.ontario.ca/laws/regulation/900615 s.6",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false,
+   "note": "Minimum height and width."
+  },
+  "sign.bottom_height_m": {
+   "value": [
+    1.5,
+    2.5
+   ],
+   "unit": "m",
+   "source": "https://www.ontario.ca/laws/regulation/900615 s.9",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "sign.stop_from_intersection_m": {
+   "value": [
+    1.5,
+    15
+   ],
+   "unit": "m",
+   "source": "https://www.ontario.ca/laws/regulation/900615 s.7",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "sign.max_speed_size_cm": {
+   "value": [
+    60,
+    75
+   ],
+   "unit": "cm",
+   "source": "https://www.ontario.ca/laws/regulation/900615 s.1",
+   "checked_on": "2026-12-31",
+   "confidence": "official",
+   "used_in_scoring": false
+  },
+  "obs.glance_min_s": {
+   "value": 0.4,
+   "unit": "s",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "Start value from the brief. Tune in playtests."
+  },
+  "obs.window_s": {
+   "value": 5,
+   "unit": "s",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "A glance older than this before the action no longer counts."
+  },
+  "obs.after_start_grace_s": {
+   "value": 0.3,
+   "unit": "s",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true
+  },
+  "lane.signal_lead_s": {
+   "value": 2,
+   "unit": "s",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "Signal must be on this long before the car starts to move over."
+  },
+  "lane.signal_cancel_s": {
+   "value": 5,
+   "unit": "s",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true
+  },
+  "lane.drift_start_mps": {
+   "value": 0.15,
+   "unit": "m/s",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "Sideways speed that counts as starting to move over."
+  },
+  "stop.full_speed_kmh": {
+   "value": 0.5,
+   "unit": "km/h",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "Below this the car counts as stopped."
+  },
+  "stop.run_speed_kmh": {
+   "value": 15,
+   "unit": "km/h",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "Never slower than this through a stop sign counts as running it."
+  },
+  "stop.early_max_m": {
+   "value": 6,
+   "unit": "m",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "A stop further back than this is not a stop at the line."
+  },
+  "gap.safe_s": {
+   "value": 7,
+   "unit": "s",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "Gap to cross traffic treated as safe for a right turn."
+  },
+  "speed.over_kmh": {
+   "value": 5,
+   "unit": "km/h",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true
+  },
+  "speed.over_hold_s": {
+   "value": 2,
+   "unit": "s",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true
+  },
+  "speed.dangerous_over_kmh": {
+   "value": 20,
+   "unit": "km/h",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true
+  },
+  "scan.mirror_tolerance_s": {
+   "value": 3,
+   "unit": "s",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "Added to the handbook's 10 s before a fault is recorded."
+  },
+  "curb.mount_depth_m": {
+   "value": 0.15,
+   "unit": "m",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "Wheel further than this past the curb face counts as mounting it."
+  },
+  "traffic.forced_brake_mps2": {
+   "value": 3,
+   "unit": "m/s2",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "Another driver braking harder than this because of the player."
+  },
+  "mock.max_major": {
+   "value": 2,
+   "unit": "count",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "DriveTest does not publish its pass mark."
+  },
+  "mock.max_minor": {
+   "value": 8,
+   "unit": "count",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "used_in_scoring": true,
+   "note": "DriveTest does not publish its pass mark."
+  }
+ },
+ "faults": {
+  "collision": {
+   "severity": "critical",
+   "category": "safety",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "ran_stop": {
+   "severity": "critical",
+   "category": "stops",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "forced_brake": {
+   "severity": "critical",
+   "category": "safety",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "dangerous_speed": {
+   "severity": "critical",
+   "category": "speed",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "curb_mount": {
+   "severity": "critical",
+   "category": "position",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "wrong_side": {
+   "severity": "critical",
+   "category": "position",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "rolling_stop": {
+   "severity": "major",
+   "category": "stops",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "stop_past_line": {
+   "severity": "major",
+   "category": "stops",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "missed_shoulder": {
+   "severity": "major",
+   "category": "observation",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "no_signal": {
+   "severity": "major",
+   "category": "signals",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "wrong_lane": {
+   "severity": "major",
+   "category": "position",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "over_limit": {
+   "severity": "major",
+   "category": "speed",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "hesitation": {
+   "severity": "major",
+   "category": "decisions",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "missed_mirror": {
+   "severity": "minor",
+   "category": "observation",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "missed_look": {
+   "severity": "minor",
+   "category": "observation",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "late_signal": {
+   "severity": "minor",
+   "category": "signals",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "signal_left_on": {
+   "severity": "minor",
+   "category": "signals",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "curb_touch": {
+   "severity": "minor",
+   "category": "position",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  },
+  "mirror_rhythm": {
+   "severity": "minor",
+   "category": "observation",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate"
+  }
+ }
+}

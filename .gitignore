@@ -1,0 +1,16 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild*/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+*.csproj.user
+*.keystore
+*.jks
+*.p12
+.vs/
+.idea/
+core-tests/bin/
+core-tests/obj/
+*.blend1
+__pycache__/

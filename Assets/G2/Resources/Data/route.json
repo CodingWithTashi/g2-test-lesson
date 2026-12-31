@@ -1,0 +1,138 @@
+{
+ "meta": {
+  "notice": "The examiner chooses the route and it can change. This is practice terrain, not the test route.",
+  "how_to_update": "Change value, set confidence to 'driven', set checked_on. No code change is needed."
+ },
+ "limits": {
+  "eglinton_ave_w": {
+   "value": 60,
+   "unit": "km/h",
+   "source": "unofficial guides disagree: 50, 60, 70",
+   "checked_on": "2026-12-31",
+   "confidence": "unverified",
+   "note": "The City lowered many arterials from 60 to 50 in 2020-2021 but its page does not name this road.",
+   "confirm": "Posted maximum in each direction, and where it changes",
+   "where": "Eglinton Ave W between the plaza and Renforth Dr"
+  },
+  "renforth_dr": {
+   "value": 40,
+   "unit": "km/h",
+   "source": "unofficial guides disagree: 40, 50",
+   "checked_on": "2026-12-31",
+   "confidence": "unverified",
+   "note": "Not named with a limit in By-law 1405-2025.",
+   "confirm": "Posted maximum north and south of the school",
+   "where": "Renforth Dr between Eglinton Ave W and Rathburn Rd"
+  },
+  "renforth_school_zone": {
+   "value": 40,
+   "unit": "km/h",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "unverified",
+   "note": "School zone limit, hours and flashing beacons not confirmed.",
+   "confirm": "School zone limit, times shown on the sign, flashing lights or not",
+   "where": "Renforth Dr school frontage"
+  },
+  "eringate_dr": {
+   "value": 40,
+   "unit": "km/h",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "unverified",
+   "note": "Listed as an exception to the surrounding 30 km/h area.",
+   "confirm": "Posted maximum",
+   "where": "Eringate Dr between Renforth Dr and the Highway 427 ramp"
+  },
+  "eringate_local_streets": {
+   "value": 30,
+   "unit": "km/h",
+   "source": "https://www.toronto.ca/legdocs/bylaws/2025/law1405.pdf",
+   "checked_on": "2026-12-31",
+   "confidence": "official_not_seen_on_street",
+   "note": "By-law 1405-2025 made local streets here a 30 km/h area. Signs stand only at area entrances and may not be up yet.",
+   "confirm": "Is there a '30 km/h area' sign where you turn in?",
+   "where": "Local streets off Eringate Dr and Wellesworth Dr"
+  },
+  "rangoon_rd": {
+   "value": 40,
+   "unit": "km/h",
+   "source": "https://www.toronto.ca/legdocs/bylaws/2025/law1405.pdf",
+   "checked_on": "2026-12-31",
+   "confidence": "official_not_seen_on_street",
+   "note": "Eringate Dr to Wellesworth Dr.",
+   "confirm": "Posted maximum",
+   "where": "Rangoon Rd"
+  },
+  "rathburn_rd": {
+   "value": 40,
+   "unit": "km/h",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "unverified",
+   "note": "",
+   "confirm": "Posted maximum",
+   "where": "Rathburn Rd near Renforth Dr"
+  },
+  "mill_rd": {
+   "value": 40,
+   "unit": "km/h",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "unverified",
+   "note": "",
+   "confirm": "Posted maximum",
+   "where": "Mill Rd near Rathburn Rd"
+  }
+ },
+ "questions": [
+  {
+   "id": "plaza_parking",
+   "ask": "Where is the road-test parking area, and is it signed?",
+   "where": "Centennial Park Plaza",
+   "answer": null
+  },
+  {
+   "id": "plaza_exit",
+   "ask": "Which exits reach Eglinton? Is a left turn out allowed, and is there a signal?",
+   "where": "Plaza exits",
+   "answer": null
+  },
+  {
+   "id": "no_right_on_red",
+   "ask": "Any 'no right turn on red' signs?",
+   "where": "Eglinton at Renforth, and at the plaza",
+   "answer": null
+  },
+  {
+   "id": "left_arrow",
+   "ask": "Is there a left-turn arrow, and is left on plain green allowed?",
+   "where": "Eglinton at Renforth, all four directions",
+   "answer": null
+  },
+  {
+   "id": "lanes",
+   "ask": "How many through lanes each way? Any bus or bike lane?",
+   "where": "Eglinton and Renforth",
+   "answer": null
+  },
+  {
+   "id": "allway",
+   "ask": "Which intersections are all-way stops?",
+   "where": "Eringate and Wellesworth area",
+   "answer": null
+  },
+  {
+   "id": "crossovers",
+   "ask": "Any pedestrian crossovers or school crossings?",
+   "where": "Renforth, Rathburn, Eringate",
+   "answer": null
+  },
+  {
+   "id": "construction",
+   "ask": "Any lane closures now?",
+   "where": "Whole area",
+   "answer": null
+  }
+ ]
+}
