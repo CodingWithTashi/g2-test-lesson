@@ -1,0 +1,26 @@
+{
+ "meta": { "name": "Practice block", "note": "Invented block for the vertical slice. Not a real place. Metres, X east, Y north." },
+ "lanes": [
+  { "id": "maple_nb", "road": "maple_nb", "index": 0, "width": 3.5, "points": [[1.75, -300], [1.75, -8]],
+    "limits": [ { "from_s": 0, "kmh": 40 }, { "from_s": 60, "kmh": 30, "school": true }, { "from_s": 140, "kmh": 40 } ] },
+  { "id": "maple_sb", "road": "maple_sb", "index": 0, "width": 3.5, "points": [[-1.75, -8], [-1.75, -300]], "limits": [ { "from_s": 0, "kmh": 40 } ] },
+  { "id": "orchard_eb0", "road": "orchard_eb", "index": 0, "width": 3.5, "points": [[-300, -5.25], [600, -5.25]], "limits": [ { "from_s": 0, "kmh": 50 } ] },
+  { "id": "orchard_eb1", "road": "orchard_eb", "index": 1, "width": 3.5, "points": [[-300, -1.75], [600, -1.75]], "limits": [ { "from_s": 0, "kmh": 50 } ] },
+  { "id": "orchard_wb1", "road": "orchard_wb", "index": 1, "width": 3.5, "points": [[600, 1.75], [-300, 1.75]], "limits": [ { "from_s": 0, "kmh": 50 } ] },
+  { "id": "orchard_wb0", "road": "orchard_wb", "index": 0, "width": 3.5, "points": [[600, 5.25], [-300, 5.25]], "limits": [ { "from_s": 0, "kmh": 50 } ] }
+ ],
+ "curbs": [
+  { "box": [3.5, -400, 700, -7], "radius": 6 },
+  { "box": [-700, -400, -3.5, -7], "radius": 6 },
+  { "box": [-700, 7, 700, 100], "radius": 6 }
+ ],
+ "stops": [
+  { "id": "maple_orchard", "lane": "maple_nb", "line_s": 285.5, "enter_s": 291, "conflict_lanes": ["orchard_eb0", "orchard_eb1"], "conflict_point": [6, -5.25] }
+ ],
+ "start": { "lane": "maple_nb", "s": 5 },
+ "route": [
+  { "kind": "turn", "direction": "right", "stop": "maple_orchard", "lane": "orchard_eb0", "at_s": 200, "say": "say.stop_then_right" },
+  { "kind": "lanechange", "direction": "left", "lane": "orchard_eb1", "at_s": 400, "say": "say.change_left" },
+  { "kind": "end", "lane": "orchard_eb1", "at_s": 780, "say": "say.end" }
+ ]
+}

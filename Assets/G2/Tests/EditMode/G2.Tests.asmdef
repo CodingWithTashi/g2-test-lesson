@@ -1,0 +1,1 @@
+{ "name": "G2.Tests", "references": ["G2.Core"], "includePlatforms": ["Editor"], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"], "optionalUnityReferences": [] }

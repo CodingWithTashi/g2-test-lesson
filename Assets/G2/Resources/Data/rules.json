@@ -157,7 +157,7 @@
    "source": "https://www.ontario.ca/book/export/html/80362",
    "checked_on": "2026-12-31",
    "confidence": "official",
-   "used_in_scoring": true,
+   "used_in_scoring": false,
    "note": "Minimum in ideal conditions; more in bad weather."
   },
   "follow.gap_test_s": {
@@ -500,7 +500,7 @@
    "source": "https://www.ontario.ca/book/export/html/80362",
    "checked_on": "2026-12-31",
    "confidence": "official",
-   "used_in_scoring": false,
+   "used_in_scoring": true,
    "note": "Where no limit is posted."
   },
   "sign.stop_size_cm": {
@@ -709,133 +709,152 @@
    "category": "safety",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": ""
   },
   "ran_stop": {
    "severity": "critical",
    "category": "stops",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "stop.position_order"
   },
   "forced_brake": {
    "severity": "critical",
    "category": "safety",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": ""
   },
   "dangerous_speed": {
    "severity": "critical",
    "category": "speed",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "law.default_city_limit_kmh"
   },
   "curb_mount": {
    "severity": "critical",
    "category": "position",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": ""
   },
   "wrong_side": {
    "severity": "critical",
    "category": "position",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": ""
   },
   "rolling_stop": {
    "severity": "major",
    "category": "stops",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "stop.position_order"
   },
   "stop_past_line": {
    "severity": "major",
    "category": "stops",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "stop.position_order"
   },
   "missed_shoulder": {
    "severity": "major",
    "category": "observation",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "order.lane_change"
   },
   "no_signal": {
    "severity": "major",
    "category": "signals",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "order.lane_change"
   },
   "wrong_lane": {
    "severity": "major",
    "category": "position",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "turn.right_lane"
   },
   "over_limit": {
    "severity": "major",
    "category": "speed",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "law.default_city_limit_kmh"
   },
   "hesitation": {
    "severity": "major",
    "category": "decisions",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "start.go_within_s"
   },
   "missed_mirror": {
    "severity": "minor",
    "category": "observation",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "order.slow_or_turn"
   },
   "missed_look": {
    "severity": "minor",
    "category": "observation",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "start.go_within_s"
   },
   "late_signal": {
    "severity": "minor",
    "category": "signals",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "order.slow_or_turn"
   },
   "signal_left_on": {
    "severity": "minor",
    "category": "signals",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "order.lane_change"
   },
   "curb_touch": {
    "severity": "minor",
    "category": "position",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": ""
   },
   "mirror_rhythm": {
    "severity": "minor",
    "category": "observation",
    "source": "game estimate",
    "checked_on": "2026-12-31",
-   "confidence": "game_estimate"
+   "confidence": "game_estimate",
+   "basis": "scan.mirror_interval_s"
   }
  }
 }
