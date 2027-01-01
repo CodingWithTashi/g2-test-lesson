@@ -29,7 +29,7 @@ Last updated 2027-01-01.
 3. Then Phase 2, starting with lessons 0 to 4.
 
 ## Building on the cloud machine
-- `Unity -batchmode -quit -projectPath . -executeMethod Builder.BuildAndroid` under `xvfb-run`. Output is `Builds/G2Ready.apk`. `Builder.BuildLinux` makes the desktop copy.
+- `Unity -batchmode -quit -projectPath . -buildTarget Android -executeMethod Builder.BuildAndroid` under `xvfb-run`. Output is `Builds/G2Ready.apk`. `-buildTarget Linux64 -executeMethod Builder.BuildLinux` makes the desktop copy. After every Android build, check the permissions with `aapt2 dump badging`.
 - The first native compile takes about 10 minutes. Later ones take 1 to 2.
 - `unity license` needs `<editor>/Data/Resources/Licensing/Client` on PATH, because the CLI cannot download its own copy.
 - Gradle needs the proxy and trust store in `~/.gradle/gradle.properties`, and Maven Central swapped for `https://maven-central.storage-download.googleapis.com/maven2` in `~/.gradle/init.d/`, because Central answers 429 here.

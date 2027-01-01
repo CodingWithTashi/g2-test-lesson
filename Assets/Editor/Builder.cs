@@ -57,7 +57,15 @@ public static class Builder
         Debug.Log($"G2 build {r.summary.result}: {path}, {r.summary.totalSize / 1048576} MB, {r.summary.totalErrors} errors"); if (r.summary.result != BuildResult.Succeeded) { if (Application.isBatchMode) EditorApplication.Exit(1); throw new Exception("Build failed"); }
     }
     static string Arg(string name, string fallback) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : fallback; }
-    public static void BuildAndroid() { EditorUserBuildSettings.buildAppBundle = false; Build(BuildTarget.Android, Arg("-g2out", "Builds/G2Ready.apk"), BuildOptions.CompressWithLz4HC); }
+    /// <summary>Start the editor with "-buildTarget Android". Otherwise AndroidManifestFix is not compiled in, and the app would ask for Internet access.</summary>
+    public static void BuildAndroid()
+    {
+#if !UNITY_ANDROID
+        Debug.LogError("G2 build stopped: start the editor with -buildTarget Android"); if (Application.isBatchMode) EditorApplication.Exit(2); return;
+#else
+        EditorUserBuildSettings.buildAppBundle = false; Build(BuildTarget.Android, Arg("-g2out", "Builds/G2Ready.apk"), BuildOptions.CompressWithLz4HC);
+#endif
+    }
     /// <summary>A desktop copy of the same game, used to check screens where there is no phone.</summary>
     public static void BuildLinux() => Build(BuildTarget.StandaloneLinux64, Arg("-g2out", "Builds/Linux/G2Ready"), BuildOptions.None);
 }
