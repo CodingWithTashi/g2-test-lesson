@@ -213,6 +213,12 @@ namespace G2.Core
 
         void StepSafety(double t, Vehicle car, GlanceLog looks, Traffic traffic)
         {
+            var body = car.Body;
+            foreach (var o in _map.Obstacles)
+            {
+                var d = o.Centre - body.Centre; double reach = o.HalfLength + o.HalfWidth + 3.5; if (d.X * d.X + d.Y * d.Y > reach * reach || !o.Overlaps(body)) continue;
+                Add("hit_object", t, "crash"); _collided = true; return;
+            }
             foreach (var a in traffic.Actors)
             {
                 if (a.Body.Overlaps(car.Body)) { JudgeDrift(t, looks); Add("collision", t, "safety"); _collided = true; return; }

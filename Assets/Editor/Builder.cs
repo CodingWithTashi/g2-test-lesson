@@ -18,7 +18,7 @@ public static class Builder
     public static void Setup()
     {
         Directory.CreateDirectory(Gen); Directory.CreateDirectory(Mats); AssetDatabase.Refresh();
-        PlayerSettings.companyName = "G2 Ready"; PlayerSettings.productName = "G2 Ready"; PlayerSettings.bundleVersion = "0.2.0"; PlayerSettings.Android.bundleVersionCode = 2; PlayerSettings.colorSpace = ColorSpace.Linear;
+        PlayerSettings.companyName = "G2 Ready"; PlayerSettings.productName = "G2 Ready"; PlayerSettings.bundleVersion = "0.3.0"; PlayerSettings.Android.bundleVersionCode = 3; PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
         PlayerSettings.insecureHttpOption = InsecureHttpOption.NotAllowed; PlayerSettings.SplashScreen.showUnityLogo = false;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "ca.g2ready.trainer"); PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "ca.g2ready.trainer");

@@ -26,3 +26,8 @@ def pedal(name, box, ribs, r):
     save(name, im)
 pedal("brake", (110, 270, 914, 754), 3, 120); pedal("gas", (330, 90, 694, 934), 6, 110)
 im, d = new(); [d.rounded_rectangle((x, 220, x + 150, 804), 50, fill=255) for x in (290, 584)]; save("pause", im)
+im, d = new()                                           # change lane: an arrow that steps across the dashed line
+[d.rounded_rectangle((482, y, 542, y + 170), 24, fill=255) for y in (70, 790)]
+line(d, [(720, 930), (720, 700), (300, 430), (300, 260)], 84); d.polygon([(300, 70), (150, 290), (450, 290)], fill=255); save("lane", im)
+im, d = new()                                           # view: an eye
+d.ellipse((60, 250, 964, 774), fill=255); d.ellipse((140, 322, 884, 702), fill=0); d.ellipse((372, 372, 652, 652), fill=255); d.ellipse((452, 452, 572, 572), fill=0); save("view", im)

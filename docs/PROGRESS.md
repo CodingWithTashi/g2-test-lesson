@@ -12,16 +12,17 @@ Last updated 2027-01-01.
 - **Phase 0 done:** one command builds the APK. Not opened on a device yet.
 - **Phase 1 built, waiting for the owner's feedback on the controls.** `G2Ready-v0.1.0.apk`, 37 MB, ARM64, API 26 to 36, no device permissions. One block: stop sign, right turn, lane change, debrief with replay. Controls A and B, voice, large text, watch, guided and alone modes.
 - **v0.2.0: look and feel rebuilt**, after the owner called v0.1 very bad. New cars, cabin, houses, trees, textures, sky, reflections, colour grading, icon controls, engine and traffic sound, body movement, home screen with the car, automatic picture detail, frame rate display.
+- **v0.3.0: easy driving**, after the owner said v0.2 was playable but not smooth or easy, and that touching things did nothing. The car steers itself by default, speed holds, brake stops at the line, lane change is one button. Solid obstacles and a crash ending. Three camera views. Lighter picture settings on phones.
 - Owner installed v0.1.0 on an Android phone, so it opens and runs there. No details yet.
 
 ## Tested, and how
-- 38 core tests (`dotnet test core-tests`).
-- Desktop copy of the same game on Linux: a scripted driver ran from start to debrief at 20:9 (`-g2shots=<dir> -g2dpi=280`) and the pictures were inspected, last for v0.2.0. The first seconds were also checked at 4:3 with large text and Controls B (`-g2b`).
-- Thumb controls with synthetic fingers: 38 of 38 checks (`-g2touch`).
-- **Not tested:** v0.2.0 on any phone. Frame rate, the automatic detail steps, heat, real thumbs, phone voice, touch feedback, notches, calls and app switching, sound (this machine has no audio device).
+- 42 core tests (`dotnet test core-tests`), including easy driving and hitting an object.
+- Desktop copy of the same game on Linux: a scripted driver ran from start to debrief at 20:9 (`-g2shots=<dir> -g2dpi=280`) and the pictures were inspected, last for v0.3.0 (`-g2level=2` shows a phone's lower detail step; `-g2views=<dir>` shows the other views and a crash). The first seconds were also checked at 4:3 with large text and Controls B (`-g2b`).
+- Thumb controls with synthetic fingers (`-g2touch`): easy and manual driving, both look layouts, and one whole easy drive by touch (stop at the line, turn, lane change).
+- **Not tested:** v0.3.0 on any phone. Frame rate, the automatic detail steps, heat, real thumbs, phone voice, touch feedback, notches, calls and app switching, sound (this machine has no audio device).
 
 ## Waiting for the owner
-- Try v0.2.0, switch "Frame rate" on, and report the numbers, the phone model and what still feels wrong.
+- Try v0.3.0, switch "Frame rate" on, and report the numbers, the phone model and what still feels wrong.
 
 ## Next
 1. Fix what the feedback shows. Choose Controls A or B.

@@ -78,12 +78,14 @@ namespace G2.Core
         public readonly List<Lane> Lanes = new List<Lane>();
         public readonly List<CurbBlock> Curbs = new List<CurbBlock>();
         public readonly List<StopControl> Stops = new List<StopControl>();
+        /// <summary>Solid things beside the road: houses, trees, poles and parked cars. Touching one ends the drive.</summary>
+        public readonly List<Box> Obstacles = new List<Box>();
         public readonly List<RouteTask> Route = new List<RouteTask>();
         public string StartLane = ""; public double StartS;
 
         public Lane Lane(string id) => Lanes.First(l => l.Id == id);
         public StopControl Stop(string id) => Stops.First(s => s.Id == id);
-        public double CurbClearance(Vec2 p) => Curbs.Count == 0 ? double.MaxValue : Curbs.Min(c => c.Clearance(p));
+        public double CurbClearance(Vec2 p) { double best = double.MaxValue; for (int i = 0; i < Curbs.Count; i++) best = Math.Min(best, Curbs[i].Clearance(p)); return best; }
 
         /// <summary>The lane under a point whose direction is within <paramref name="maxAngle"/> of the heading.</summary>
         public Lane Locate(Vec2 p, double heading, double maxAngle)
@@ -123,6 +125,7 @@ namespace G2.Core
                     Direction = (string)t["direction"] == "left" ? Signal.Left : (string)t["direction"] == "right" ? Signal.Right : Signal.Off,
                     Stop = (string)t["stop"] ?? "", Lane = (string)t["lane"] ?? "", Say = (string)t["say"] ?? "", AtS = (double?)t["at_s"] ?? 0
                 });
+            if (o["obstacles"] != null) foreach (var b in o["obstacles"]) m.Obstacles.Add(new Box(P(b["at"]), (double?)b["heading"] ?? 0, (double)b["length"], (double)b["width"]));
             m.StartLane = (string)o["start"]["lane"]; m.StartS = (double)o["start"]["s"];
             return m;
         }

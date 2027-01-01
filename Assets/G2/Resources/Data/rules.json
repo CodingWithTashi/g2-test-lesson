@@ -712,6 +712,14 @@
    "confidence": "game_estimate",
    "basis": ""
   },
+  "hit_object": {
+   "severity": "critical",
+   "category": "safety",
+   "source": "game estimate",
+   "checked_on": "2026-12-31",
+   "confidence": "game_estimate",
+   "basis": ""
+  },
   "ran_stop": {
    "severity": "critical",
    "category": "stops",

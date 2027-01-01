@@ -7,7 +7,11 @@ namespace G2.Game
     /// <summary>Colours and shared materials. Core plane (x, y) maps to Unity (x, 0, z).</summary>
     public static class Mat
     {
-        public const int CabinLayer = 8, ShellLayer = 9, OverlayLayer = 10;
+        /// <summary>Detail is small trim that is only drawn close by. Far is the ground and the horizon, which are always drawn.</summary>
+        public const int CabinLayer = 8, ShellLayer = 9, OverlayLayer = 10, DetailLayer = 11, FarLayer = 12;
+        static readonly List<Material> Bumped = new List<Material>();
+        /// <summary>Surface bumps cost a phone real time, so the lower detail steps turn them off.</summary>
+        public static void Bumps(bool on) { foreach (var m in Bumped) if (m) { if (on) m.EnableKeyword("_NORMALMAP"); else m.DisableKeyword("_NORMALMAP"); } }
         static readonly Dictionary<string, Material> Cache = new Dictionary<string, Material>();
         /// <summary>colour, smoothness, metal, texture, metres covered by one texture, normal map, bump strength.</summary>
         static readonly Dictionary<string, (int c, float smooth, float metal, string tex, float size, string bump, float depth)> Look = new Dictionary<string, (int, float, float, string, float, string, float)>
@@ -30,7 +34,7 @@ namespace G2.Game
             if (!Look.TryGetValue(name, out var l)) { Debug.LogError("No material called " + name); l = (0x808080, 0, 0, null, 1, null, 0); }
             var m = new Material(Resources.Load<Material>(l.bump != null ? "Materials/LitBump" : "Materials/Lit")) { name = name }; m.SetColor("_BaseColor", tint ?? Hex(l.c)); m.SetFloat("_Smoothness", l.smooth); m.SetFloat("_Metallic", l.metal);
             var tile = Vector2.one / l.size; if (l.tex != null) m.SetTexture("_BaseMap", Resources.Load<Texture2D>("Tex/" + l.tex)); m.SetTextureScale("_BaseMap", tile);
-            if (l.bump != null) { m.SetTexture("_BumpMap", Resources.Load<Texture2D>("Tex/" + l.bump + "_n")); m.SetFloat("_BumpScale", l.depth); }
+            if (l.bump != null) { m.SetTexture("_BumpMap", Resources.Load<Texture2D>("Tex/" + l.bump + "_n")); m.SetFloat("_BumpScale", l.depth); Bumped.Add(m); }
             return m;
         }
         public static Material Leaf(string tex, Color c)
@@ -178,20 +182,25 @@ namespace G2.Game
             Material[] doors = { Mat.Get("door"), Mat.Make("door", Mat.Hex(0x24384A)), Mat.Make("door", Mat.Hex(0x2E3F33)), Mat.Make("door", Mat.Hex(0xE2E0D8)) }; Color[] greens = { Mat.Hex(0xBAC2A4), Mat.Hex(0xA6B392), Mat.Hex(0xC6C29C) };
             Material[] paints = { Mat.Make("paint", Mat.Hex(0x7A1F1C)), Mat.Make("paint", Mat.Hex(0xC4C7C9)), Mat.Make("paint", Mat.Hex(0x1C2126)), Mat.Make("paint", Mat.Hex(0xE6E6E1)), Mat.Make("paint", Mat.Hex(0x59636B)) }; string[] kinds = { "sedan", "suv", "hatch" };
             void Put(GameObject g, Vector3 at, float yaw, float scale = 1) { g.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0) * g.transform.rotation); g.transform.localScale *= scale; }
+            GameObject Detail(GameObject g) { foreach (var r in g.GetComponentsInChildren<Renderer>()) { r.gameObject.layer = Mat.DetailLayer; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } return g; }
             void Tree(float x, float z, bool spruce = false)
             {
-                string kind = spruce ? "tree3" : rng.NextDouble() < .6 ? "tree1" : "tree2"; var t = Mat.Model(kind, root, new Dictionary<string, Material> { ["leaf"] = Mat.Leaf(spruce ? "leaves2" : "leaves", spruce ? Mat.Hex(0x93A392) : Pick(greens)) }); Put(t, new Vector3(x, CurbHeight, z), R(0, 360), R(.95f, 1.4f));
+                string kind = spruce ? "tree3" : rng.NextDouble() < .6 ? "tree1" : "tree2"; var t = Mat.Model(kind, root, new Dictionary<string, Material> { ["leaf"] = Mat.Leaf(spruce ? "leaves2" : "leaves", spruce ? Mat.Hex(0x93A392) : Pick(greens)) }); Put(t, new Vector3(x, CurbHeight, z), R(0, 360), R(.95f, 1.4f)); map.Obstacles.Add(new Box(new Vec2(x, z), 0, .5, .5));
             }
-            void Shrub(Vector3 at) => Put(Mat.Model("shrub", root, new Dictionary<string, Material> { ["leaf"] = Mat.Leaf("leaves2", Mat.Hex(0xA9B59B)) }), at, R(0, 360), R(.8f, 1.35f));
+            void Shrub(Vector3 at) => Put(Detail(Mat.Model("shrub", root, new Dictionary<string, Material> { ["leaf"] = Mat.Leaf("leaves2", Mat.Hex(0xA9B59B)) })), at, R(0, 360), R(.8f, 1.35f));
             // A house with its driveway, path and planting. front is how far the front wall is from the curb.
             void House(float x, float z, float yaw, float front)
             {
                 int kind = 1 + rng.Next(3); var q = Quaternion.Euler(0, yaw, 0); var c = new Vector3(x, CurbHeight, z); Vector3 P(float lx, float lz, float y = 0) => c + q * new Vector3(lx, 0, lz) + Vector3.up * y;
-                Put(Mat.Model("house" + kind, root, new Dictionary<string, Material> { ["brick"] = Pick(brick), ["siding"] = Pick(board), ["shingles"] = Pick(roof), ["door"] = Pick(doors) }), c, yaw);
+                var h = Mat.Model("house" + kind, root, new Dictionary<string, Material> { ["brick"] = Pick(brick), ["siding"] = Pick(board), ["shingles"] = Pick(roof), ["door"] = Pick(doors) }); Put(h, c, yaw);
+                foreach (var r in h.GetComponentsInChildren<Renderer>()) if (r.name.StartsWith("white") || r.name.StartsWith("stone") || r.name.StartsWith("chrome") || r.name.StartsWith("lamp")) { r.gameObject.layer = Mat.DetailLayer; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+                // The same shapes, for the crash check.
+                void Solid(float lx, float lz, float w, float d) { var at = P(lx, lz); map.Obstacles.Add(new Box(new Vec2(at.x, at.z), (90 - yaw) * Mathf.Deg2Rad, d, w)); }
+                if (kind == 1) { Solid(0, 0, 8.6f, 9); Solid(5.9f, .8f, 3.4f, 6.5f); } else if (kind == 2) Solid(0, 0, 12, 8.4f); else Solid(0, -.3f, 9.4f, 9.2f);
                 float wall = kind == 1 ? -4.5f : kind == 2 ? -4.2f : -4.3f, gx = kind == 1 ? 5.9f : kind == 2 ? 7.7f : 3.1f, gz = kind == 1 ? -2.45f : kind == 2 ? 1 : -4.3f, door = kind == 1 ? -.3f : kind == 2 ? -.5f : .6f, street = wall - front;
                 void Slab(float x0, float x1, float z0, float z1, float y) => walk.Quad(P(x0, z0, y), P(x0, z1, y), P(x1, z1, y), P(x1, z0, y));
                 Slab(gx - 1.45f, gx + 1.45f, street + .2f, gz, .018f); Slab(door - .55f, gx - 1.4f, wall - 2.6f, wall - 1.5f, .016f);
-                if (rng.NextDouble() < .55) { var car = Mat.Car(Pick(kinds), root, Pick(paints)); car.SetPositionAndRotation(P(gx, gz - 4.6f, .02f), q); }
+                if (rng.NextDouble() < .55) { var car = Mat.Car(Pick(kinds), root, Pick(paints)); car.SetPositionAndRotation(P(gx, gz - 4.6f, .02f), q); Solid(gx, gz - 3.25f, 1.8f, 4.6f); }
                 foreach (float sx in new[] { -3.6f, -2.6f, -1.7f }) Shrub(P(sx, wall - .75f - (kind == 3 ? 1.1f : 0)));
             }
             for (int k = 0; k < 14; k++)
@@ -207,7 +216,7 @@ namespace G2.Game
             // Wooden poles along the north side carry sagging wires, and every second one a street lamp.
             for (int k = 0; k < 20; k++)
             {
-                float x = -270 + k * 34, z = 8.7f; Post(wood, new Vec2(x, z), 9.5f, .26f); wood.Box(new Vector3(x, 8.7f, z), new Vector3(.12f, .14f, 2.2f)); tar.Box(new Vector3(x + .32f, 7.6f, z), new Vector3(k % 3 == 1 ? .46f : .01f, k % 3 == 1 ? .9f : .01f, k % 3 == 1 ? .46f : .01f));
+                float x = -270 + k * 34, z = 8.7f; Post(wood, new Vec2(x, z), 9.5f, .26f); map.Obstacles.Add(new Box(new Vec2(x, z), 0, .3, .3)); wood.Box(new Vector3(x, 8.7f, z), new Vector3(.12f, .14f, 2.2f)); tar.Box(new Vector3(x + .32f, 7.6f, z), new Vector3(k % 3 == 1 ? .46f : .01f, k % 3 == 1 ? .9f : .01f, k % 3 == 1 ? .46f : .01f));
                 if (k % 2 == 0) { pole.Box(new Vector3(x, 7.35f, z - 1.2f), new Vector3(.07f, .07f, 2.4f)); pole.Box(new Vector3(x, 7.34f, z - 2.6f), new Vector3(.26f, .12f, .62f)); lamp.Box(new Vector3(x, 7.27f, z - 2.62f), new Vector3(.2f, .03f, .46f)); }
                 foreach (var (wz, wy, sag) in new[] { (-.95f, 8.82f, .55f), (0f, 8.82f, .6f), (.95f, 8.82f, .5f), (.15f, 6.6f, .8f) })
                     for (int i = 0; i < 10; i++) { Vector3 W(float t) => new Vector3(x + 34 * t, wy - sag * 4 * t * (1 - t), z + wz); Vector3 a = W(i / 10f), b = W((i + 1) / 10f), w = Vector3.up * .014f, d = Vector3.forward * .014f; wire.Quad(a - w, a + w, b + w, b - w); wire.Quad(b - w, b + w, a + w, a - w); wire.Quad(b - d, b + d, a + d, a - d); }
@@ -217,21 +226,22 @@ namespace G2.Game
             road.Build("Road", Mat.Get("asphalt"), root); gutter.Build("Gutter", Mat.Get("concrete"), root); tar.Build("Patches", Mat.Make("asphalt", Mat.Hex(0x6C6E71)), root); curb.Build("Curb", Mat.Get("curb"), root); walk.Build("Sidewalk", Mat.Get("concrete"), root); grass.Build("Grass", Mat.Get("grass"), root); wear.Build("Tyre tracks", Mat.Fade(new Color(0, 0, 0, .22f), "blob"), root);
             white.Build("White paint", Mat.Get("paintwhite"), root); yellow.Build("Yellow paint", Mat.Get("paintyellow"), root); pole.Build("Sign posts", Mat.Get("pole"), root); wood.Build("Utility poles", Mat.Get("wood"), root); wire.Build("Wires", Mat.Get("wire"), root); tower.Build("Towers", Mat.Get("tower"), root); lamp.Build("Lamps", Mat.Get("lamp"), root);
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>()) if (r.sharedMaterial.renderQueue > 2900 || r.name == "Road" || r.name == "Wires" || r.name == "Grass" || r.name == "Gutter") r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foreach (Transform c in root) if (c.GetComponent<MeshFilter>() && !c.name.StartsWith("Sign") && !c.name.StartsWith("shrub")) c.gameObject.layer = Mat.FarLayer;
             Merge(root); return root;
         }
 
         /// <summary>Joins houses, trees and posts into one mesh per material for every 70 metre square. Hundreds of small draws become a few, which is what a phone needs.</summary>
         static void Merge(Transform root)
         {
-            var groups = new Dictionary<(Material, int, int, bool), List<MeshFilter>>(); int before = 0;
+            var groups = new Dictionary<(Material, int, int, bool, int), List<MeshFilter>>(); int before = 0;
             foreach (var f in root.GetComponentsInChildren<MeshFilter>())
             {
-                before++; if (f.GetComponentInParent<LODGroup>() || f.transform.parent == root && !f.name.StartsWith("shrub")) continue; var r = f.GetComponent<MeshRenderer>(); var c = r.bounds.center; var k = (r.sharedMaterial, Mathf.FloorToInt(c.x / 70), Mathf.FloorToInt(c.z / 70), r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off); if (!groups.TryGetValue(k, out var l)) groups[k] = l = new List<MeshFilter>(); l.Add(f);
+                before++; if (f.GetComponentInParent<LODGroup>() || f.transform.parent == root && !f.name.StartsWith("shrub")) continue; var r = f.GetComponent<MeshRenderer>(); var c = r.bounds.center; var k = (r.sharedMaterial, Mathf.FloorToInt(c.x / 70), Mathf.FloorToInt(c.z / 70), r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off, f.gameObject.layer); if (!groups.TryGetValue(k, out var l)) groups[k] = l = new List<MeshFilter>(); l.Add(f);
             }
             foreach (var g in groups)
             {
                 var parts = new CombineInstance[g.Value.Count]; for (int i = 0; i < parts.Length; i++) parts[i] = new CombineInstance { mesh = g.Value[i].sharedMesh, transform = g.Value[i].transform.localToWorldMatrix };
-                var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, name = g.Key.Item1.name }; m.CombineMeshes(parts, true, true); m.UploadMeshData(true); var go = new GameObject("Block " + m.name); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = g.Key.Item1; r.shadowCastingMode = g.Key.Item4 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, name = g.Key.Item1.name }; m.CombineMeshes(parts, true, true); m.UploadMeshData(true); var go = new GameObject("Block " + m.name) { layer = g.Key.Item5 }; go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = g.Key.Item1; r.shadowCastingMode = g.Key.Item4 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 foreach (var f in g.Value) Object.DestroyImmediate(f.gameObject);
             }
             Debug.Log($"G2 street: {before} parts joined into {root.GetComponentsInChildren<MeshFilter>().Length}");
@@ -241,7 +251,7 @@ namespace G2.Game
         public static Transform Horizon(Transform parent)
         {
             const int n = 48; const float r = 520, h = 34; var v = new List<Vector3>(); var u = new List<Vector2>(); var t = new List<int>(); for (int i = 0; i <= n; i++) { float a = i * 2 * Mathf.PI / n; foreach (float y in new[] { -3f, h }) { v.Add(new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r)); u.Add(new Vector2(i * 12f / n, y > 0 ? 1 : 0)); } if (i < n) { int k = i * 2; t.AddRange(new[] { k, k + 1, k + 3, k, k + 3, k + 2 }); } }
-            var m = new Mesh(); m.SetVertices(v); m.SetUVs(0, u); m.SetTriangles(t, 0); m.RecalculateBounds(); var g = new GameObject("Horizon"); g.transform.SetParent(parent, false); g.AddComponent<MeshFilter>().sharedMesh = m; var e = g.AddComponent<MeshRenderer>(); e.sharedMaterial = Mat.Fade(new Color(.9f, .95f, 1), "treeline"); e.sharedMaterial.renderQueue = 2950; e.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return g.transform;
+            var m = new Mesh(); m.SetVertices(v); m.SetUVs(0, u); m.SetTriangles(t, 0); m.RecalculateBounds(); var g = new GameObject("Horizon") { layer = Mat.FarLayer }; g.transform.SetParent(parent, false); g.AddComponent<MeshFilter>().sharedMesh = m; var e = g.AddComponent<MeshRenderer>(); e.sharedMaterial = Mat.Fade(new Color(.9f, .95f, 1), "treeline"); e.sharedMaterial.renderQueue = 2950; e.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return g.transform;
         }
 
         static List<Vector3> Ring(CurbBlock c, double inset, float y)

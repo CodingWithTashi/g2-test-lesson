@@ -121,6 +121,50 @@ namespace G2.Tests
         }
     }
 
+    public class EasyDriving
+    {
+        static void Run(DriveSession s, Assist a, double seconds, Func<EasyInput> input) { for (int i = 0; i < seconds * 50 && !s.Done; i++) s.Step(a.Drive(input())); }
+        static double Off(DriveSession s, string lane) => Math.Abs(s.Map.Lane(lane).Project(s.Car.Centre).left);
+
+        [Test] public void The_car_keeps_its_lane_holds_its_speed_stops_at_the_line_turns_and_changes_lane_when_asked()
+        {
+            var s = Data.Session(); var a = new Assist(s); var stop = s.Map.Stops[0]; var maple = s.Map.Lane("maple_nb"); double Ahead() => stop.LineS - maple.Project(s.Car.Front).s;
+            Run(s, a, 12, () => new EasyInput { Gas = s.Car.SpeedKmh < 36 }); double held = s.Car.SpeedKmh;
+            Assert.That(held, Is.InRange(34, 38.5), "gas speeds up, letting go holds the speed"); Assert.That(Off(s, "maple_nb"), Is.LessThan(0.15), "stays in the middle of the lane");
+            Run(s, a, 2, () => new EasyInput { Brake = true }); Assert.That(s.Car.SpeedKmh, Is.LessThan(held - 8), "brake slows down");
+            Run(s, a, 3, () => default); Assert.That(s.Car.SpeedKmh, Is.LessThan(held - 8).And.GreaterThan(5), "and the lower speed holds too");
+            while (Ahead() > 45 && !s.Done) s.Step(a.Drive(new EasyInput { Gas = s.Car.SpeedKmh < 26 }));
+            Run(s, a, 25, () => new EasyInput { Brake = true, Signal = Signal.Right });
+            Assert.That(s.Car.Speed, Is.LessThan(0.01)); Assert.That(Ahead(), Is.InRange(0.3, 1.6), "holding the brake stops just behind the line");
+            Run(s, a, 2, () => new EasyInput { Signal = Signal.Right }); Assert.That(s.Car.Speed, Is.LessThan(0.01), "and stays stopped until gas");
+            Run(s, a, 14, () => new EasyInput { Gas = true, Signal = Signal.Right });
+            Assert.That(Off(s, "orchard_eb0"), Is.LessThan(0.3), "turns into the right lane by itself"); Assert.That(s.Car.SpeedKmh, Is.GreaterThan(25));
+            var first = new EasyInput { Move = -1, Signal = Signal.Left }; s.Step(a.Drive(first)); Assert.False(a.Refused);
+            Run(s, a, 6, () => new EasyInput { Signal = Signal.Left }); Assert.That(Off(s, "orchard_eb1"), Is.LessThan(0.3), "one press moves one lane left");
+            var bad = string.Join(" ", s.Score().Faults.Select(f => f.Code).Where(c => c.StartsWith("curb") || c == "wrong_lane" || c == "wrong_side" || c == "stop_past_line" || c == "rolling_stop" || c == "ran_stop" || c == "hit_object"));
+            Assert.That(bad, Is.Empty);
+        }
+
+        [Test] public void A_lane_change_is_refused_where_there_is_no_lane()
+        {
+            var s = Data.Session(); var a = new Assist(s); Run(s, a, 6, () => new EasyInput { Gas = true });
+            s.Step(a.Drive(new EasyInput { Move = -1 })); Assert.True(a.Refused); Run(s, a, 4, () => default); Assert.That(Off(s, "maple_nb"), Is.LessThan(0.15));
+        }
+
+        [Test] public void It_slows_for_the_car_ahead_instead_of_hitting_it()
+        {
+            var s = Data.Session(x => x.Traffic.Actors.Add(new Actor { Id = "slow", Lane = x.Map.Lane("maple_nb"), S = 60, Speed = 4, Desired = 4 })); var a = new Assist(s);
+            Run(s, a, 25, () => new EasyInput { Gas = true }); Assert.False(s.Eval.Ended); Assert.That(s.Car.SpeedKmh, Is.LessThan(20));
+        }
+
+        [Test] public void Driving_into_something_solid_ends_the_drive()
+        {
+            var s = Data.Session(x => x.Map.Obstacles.Add(new Box(new Vec2(1.75, -250), 0, 2, 2)));
+            for (int i = 0; i < 2000 && !s.Done; i++) s.Step(new DriverInput { Gas = 0.5, Gear = Gear.D });
+            Assert.True(s.Eval.Ended); Assert.AreEqual("hit_object", Data.List(s.Score()));
+        }
+    }
+
     public class Parts
     {
         [Test] public void A_tap_too_short_to_see_anything_does_not_count()

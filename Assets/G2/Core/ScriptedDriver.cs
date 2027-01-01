@@ -31,7 +31,7 @@ namespace G2.Core
 
         bool Has(Flaw f) => (_f & f) != 0;
 
-        static Lane BuildPath(Lane a, Lane b, double radius)
+        public static Lane BuildPath(Lane a, Lane b, double radius)
         {
             Vec2 a0 = a.Points[a.Points.Length - 2], da = Vec2.FromAngle((a.Points[a.Points.Length - 1] - a0).Angle), db = Vec2.FromAngle((b.Points[1] - b.Points[0]).Angle);
             var corner = a0 + da * ((b.Points[0] - a0).Cross(db) / da.Cross(db));
@@ -163,9 +163,11 @@ namespace G2.Core
             return v;
         }
 
-        double Steer(Vehicle car, double left)
+        double Steer(Vehicle car, double left) => SteerAlong(_path, car, left);
+        /// <summary>Wheel position that follows a path, a given distance to its left.</summary>
+        public static double SteerAlong(Lane path, Vehicle car, double left)
         {
-            double reach = MathG.Clamp(0.9 * car.Speed, 3.0, 14); var p = _path.At(_path.Project(car.Rear).s + reach, left) - car.Rear;
+            double reach = MathG.Clamp(0.9 * car.Speed, 3.0, 14); var p = path.At(path.Project(car.Rear).s + reach, left) - car.Rear;
             double angle = MathG.WrapAngle(p.Angle - car.Heading);
             return MathG.Clamp(-Math.Atan(2 * Vehicle.Wheelbase * Math.Sin(angle) / p.Length) / 0.61, -1, 1);
         }

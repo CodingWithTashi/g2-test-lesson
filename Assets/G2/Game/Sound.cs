@@ -6,7 +6,7 @@ namespace G2.Game
     public sealed class Sound : MonoBehaviour
     {
         const int Rate = 44100;
-        AudioSource _idle, _pull, _road, _wind, _fx; AudioClip _tick, _tock, _thud; AudioClip[] _birds; bool _blink; float _rev = 800, _bird = 3; int _gear = 1;
+        AudioSource _idle, _pull, _road, _wind, _fx; AudioClip _tick, _tock, _thud, _crash; AudioClip[] _birds; bool _blink; float _rev = 800, _bird = 3; int _gear = 1;
         /// <summary>Tyres on asphalt, shared with the other cars.</summary>
         public static AudioClip Tyres { get; private set; }
         public static Sound Create(Transform parent) { var s = new GameObject("Sound").AddComponent<Sound>(); s.transform.SetParent(parent, false); return s; }
@@ -42,7 +42,7 @@ namespace G2.Game
             _idle = Loop(Engine("Engine idle", rng, new[] { (62f, 38f, 1f), (124f, 60f, .35f) }, .10f)); _pull = Loop(Engine("Engine pulling", rng, new[] { (70f, 34f, .9f), (148f, 48f, .6f), (290f, 90f, .32f), (520f, 160f, .14f) }, .22f));
             Tyres = Noise("Tyres", rng, .012f, .11f); _road = Loop(Tyres); _wind = Loop(Noise("Wind", rng, .05f, .32f));
             _tick = Make("Tick", .05f, t => Mathf.Exp(-t * 210) * (Mathf.Sin(w * 2300 * t) + .5f * Mathf.Sin(w * 3900 * t))); _tock = Make("Tock", .05f, t => Mathf.Exp(-t * 190) * (Mathf.Sin(w * 1600 * t) + .4f * Mathf.Sin(w * 2900 * t)));
-            _thud = Make("Thud", .26f, t => Mathf.Exp(-t * 20) * Mathf.Sin(w * (72 - 80 * t) * t) + Mathf.Exp(-t * 90) * .3f * Mathf.Sin(w * 310 * t)); _birds = new[] { Bird("Bird 1", 3300, 3, 500), Bird("Bird 2", 4200, 5, -350), Bird("Bird 3", 2700, 2, 800) }; _fx = gameObject.AddComponent<AudioSource>(); _fx.spatialBlend = 0;
+            _thud = Make("Thud", .26f, t => Mathf.Exp(-t * 20) * Mathf.Sin(w * (72 - 80 * t) * t) + Mathf.Exp(-t * 90) * .3f * Mathf.Sin(w * 310 * t)); float low = 0; _crash = Make("Crash", .9f, t => { low += (((float)rng.NextDouble() * 2 - 1) - low) * .45f; return low * Mathf.Exp(-t * 7) * 1.4f + Mathf.Exp(-t * 16) * Mathf.Sin(w * (64 - 40 * t) * t) + Mathf.Exp(-t * 30) * .4f * Mathf.Sin(w * 2900 * t); }); _birds = new[] { Bird("Bird 1", 3300, 3, 500), Bird("Bird 2", 4200, 5, -350), Bird("Bird 3", 2700, 2, 800) }; _fx = gameObject.AddComponent<AudioSource>(); _fx.spatialBlend = 0;
         }
         public void Drive(float speed, float gas, bool signal, double t)
         {
@@ -54,6 +54,7 @@ namespace G2.Game
             bool b = signal && Mathf.Repeat((float)t, .72f) < .36f; if (b != _blink) { if (signal || _blink) _fx.PlayOneShot(b ? _tick : _tock, .42f); _blink = b; }
             if ((_bird -= dt) < 0) { _bird = Random.Range(3f, 9f); if (v < 9) _fx.PlayOneShot(_birds[Random.Range(0, 3)], Random.Range(.015f, .045f)); }
         }
+        public void Crash() { Quiet(); _fx.PlayOneShot(_crash, 1); Platform.Bump(); }
         public void Thud() { _fx.PlayOneShot(_thud); Platform.Bump(); }
         public void Quiet() { _idle.volume = _pull.volume = _road.volume = _wind.volume = 0; _blink = false; _gear = 1; _rev = 800; }
     }

@@ -87,9 +87,13 @@ namespace G2.Game
         public static float Sensitivity { get => F("sens", 1); set => F("sens", value, 0); }
         public static bool Voice { get => F("voice", 1) > .5f; set => F("voice", value ? 1 : 0, 0); }
         public static bool ReducedMotion { get => F("motion", 0) > .5f; set => F("motion", value ? 1 : 0, 0); }
+        /// <summary>Manual steering with the thumb wheel. Off is easy driving, where the car steers itself.</summary>
+        public static bool Manual { get => F("manual", 0) > .5f; set => F("manual", value ? 1 : 0, 0); }
+        /// <summary>0 driver's seat, 1 behind the car, 2 from above.</summary>
+        public static int View { get => Mathf.Clamp((int)F("view", 0), 0, 2); set => F("view", value, 0); }
         public static bool ShowFps { get => F("fps", 0) > .5f; set => F("fps", value ? 1 : 0, 0); }
         /// <summary>How much picture detail this phone had to give up to stay smooth. 0 is none.</summary>
-        public static int Quality { get => Mathf.Clamp((int)F("quality", 0), 0, 4); set => F("quality", value, 0); }
+        public static int Quality { get => Mathf.Clamp((int)F("quality", 0), 0, 5); set => F("quality", value, 0); }
         public static bool SeenNotice { get => F("notice", 0) > .5f; set => F("notice", value ? 1 : 0, 0); }
     }
 
@@ -97,6 +101,7 @@ namespace G2.Game
     public static class Str
     {
         static Newtonsoft.Json.Linq.JObject _t;
+        public static bool Has(string key) { Get("side.left"); return _t[key] != null; }
         public static string Get(string key)
         {
             _t ??= Newtonsoft.Json.Linq.JObject.Parse(Resources.Load<TextAsset>("Text/en").text); var v = _t[key]; if (v == null) { Debug.LogError("Missing text: " + key); return key; } return (string)v;
