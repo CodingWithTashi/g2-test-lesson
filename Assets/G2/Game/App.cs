@@ -15,6 +15,8 @@ namespace G2.Game
         public CarView Car { get; private set; }
         public ActorViews Actors { get; private set; }
         public Sound Sound { get; private set; }
+        public Smooth Smooth { get; private set; }
+        Transform _horizon;
         public float Scale { get; private set; }
         RectTransform _safe; GameObject _screen; Canvas _canvas; Vector2Int _size; Rect _area; Vector3 _homeAt; int _attempt; float _dpi;
         public DriveScreen Current { get; private set; }
@@ -23,17 +25,10 @@ namespace G2.Game
         {
             Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; QualitySettings.vSyncCount = 0; Platform.Prepare(); _dpi = Screen.dpi; foreach (var a in System.Environment.GetCommandLineArgs()) { if (a.StartsWith("-g2dpi=")) _dpi = float.Parse(a.Substring(7)); if (a.StartsWith("-g2shots=") || a == "-g2touch") Application.runInBackground = true; }
             Map = RoadMap.Parse(Resources.Load<TextAsset>("Data/maps/block").text); Rules = new RuleSet(Resources.Load<TextAsset>("Data/rules").text);
-            Sun(); World.Build(Map); Car = CarView.Create(transform); Car.ReducedMotion = Settings.ReducedMotion; Actors = new ActorViews(transform); Sound = Sound.Create(transform);
-            var c = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); c.transform.SetParent(transform); _canvas = c.GetComponent<Canvas>(); _canvas.renderMode = RenderMode.ScreenSpaceOverlay; _safe = Ui.Node("Safe area", c.transform); Fit();
+            Daylight.Create(transform); World.Build(Map); _horizon = World.Horizon(transform); Daylight.Reflect(transform, new Vector3(2, 2.2f, -236)); Smooth = Smooth.Create(transform); Car = CarView.Create(transform); Car.ReducedMotion = Settings.ReducedMotion; Sound = Sound.Create(transform); Actors = new ActorViews(transform);
+            var c = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); c.transform.SetParent(transform); _canvas = c.GetComponent<Canvas>(); _canvas.renderMode = RenderMode.ScreenSpaceOverlay; _safe = Ui.Node("Safe area", c.transform); Fit(); Smooth.Show(_canvas);
             var e = new GameObject("Events", typeof(EventSystem), typeof(InputSystemUIInputModule)); e.transform.SetParent(transform); Car.Head.gameObject.AddComponent<AudioListener>();
             Home(); foreach (var a in System.Environment.GetCommandLineArgs()) { if (a.StartsWith("-g2shots=")) StartCoroutine(new Shots(this, a.Substring(9)).Run()); if (a == "-g2touch") StartCoroutine(new TouchTest(this).Run()); }
-        }
-
-        static void Sun()
-        {
-            var l = new GameObject("Sun").AddComponent<Light>(); l.type = LightType.Directional; l.color = new Color(1, .955f, .88f); l.intensity = 1.5f; l.shadows = LightShadows.Soft; l.shadowStrength = .72f; l.transform.rotation = Quaternion.Euler(47, 148, 0);
-            RenderSettings.skybox = Resources.Load<Material>("Materials/Sky"); RenderSettings.sun = l; RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.62f, .70f, .80f); RenderSettings.ambientEquatorColor = new Color(.55f, .57f, .58f); RenderSettings.ambientGroundColor = new Color(.30f, .30f, .27f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.74f, .80f, .86f); RenderSettings.fogStartDistance = 110; RenderSettings.fogEndDistance = 420;
         }
 
         void Fit()
@@ -41,18 +36,19 @@ namespace G2.Game
             _size = new Vector2Int(Screen.width, Screen.height); _area = Screen.safeArea; Scale = Ui.Scale(_dpi); _canvas.GetComponent<CanvasScaler>().scaleFactor = Scale;
             _safe.anchorMin = new Vector2(_area.xMin / Screen.width, _area.yMin / Screen.height); _safe.anchorMax = new Vector2(_area.xMax / Screen.width, _area.yMax / Screen.height); _safe.offsetMin = _safe.offsetMax = Vector2.zero;
         }
-        void Update() { if (_size.x != Screen.width || _size.y != Screen.height || _area != Screen.safeArea) Fit(); if (UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true) Back(); }
+        void Update() { var c = Car.transform.position; _horizon.position = new Vector3(c.x, 0, c.z); if (_size.x != Screen.width || _size.y != Screen.height || _area != Screen.safeArea) Fit(); if (UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true) Back(); }
         void Back() { if (Current) Current.Pause(true); else if (_screen && _screen.name != "Home") Home(); }
-        void Clear() { if (_screen) Destroy(_screen); Current = null; Platform.Hush(); }
+        void Clear() { if (_screen) Destroy(_screen); Current = null; Platform.Hush(); Car.Outside(false); Smooth.Watching = Actors.Audible = false; }
+        public void ShowFps(bool on) { Settings.ShowFps = on; Smooth.Show(_canvas); }
 
         public void Home()
         {
-            Clear(); var f = new ReplayFrame { X = Map.Lane("maple_nb").At(Map.StartS).X, Y = Map.Lane("maple_nb").At(Map.StartS).Y, Heading = System.Math.PI / 2, Actors = new (double, double, double)[0] }; Car.Show(f, 0, true); Car.RefreshMirrors(Look.Ahead); Actors.Show(f.Actors); Sound.Quiet(); _screen = HomeScreen.Create(this, _safe).gameObject;
+            Clear(); var spot = Map.Lane("maple_nb").At(Map.StartS + 150); var f = new ReplayFrame { X = spot.X, Y = spot.Y, Heading = System.Math.PI / 2, Actors = new (double, double, double)[0] }; Car.Show(f, 0, true); Car.RefreshMirrors(Look.Ahead); Actors.Show(f.Actors); Sound.Quiet(); Car.Outside(true); _screen = HomeScreen.Create(this, _safe).gameObject;
         }
         public void Drive(Mode m) => Drive(m, _attempt++, Flaw.None, false);
         public DriveScreen Drive(Mode m, int attempt, Flaw flaw, bool auto)
         {
-            Clear(); Current = DriveScreen.Create(this, _safe, m, attempt, flaw, auto); _screen = Current.gameObject; Current.Quit = Home; Current.Finished = s => { if (m == Mode.Demo) Home(); else Review(s); }; return Current;
+            Clear(); Smooth.Watching = Actors.Audible = true; Current = DriveScreen.Create(this, _safe, m, attempt, flaw, auto); _screen = Current.gameObject; Current.Quit = Home; Current.Finished = s => { if (m == Mode.Demo) Home(); else Review(s); }; return Current;
         }
         public void Review(DriveSession s) { Clear(); _screen = Debrief.Create(this, _safe, s).gameObject; }
     }
@@ -61,15 +57,16 @@ namespace G2.Game
     {
         public static RectTransform Create(App app, RectTransform canvas)
         {
-            var r = Ui.Node("Home", canvas).Fill(); var bg = Ui.Box("Background", r, Ui.Asphalt900, null); bg.rectTransform.Fill(-200, -200, -200, -200); if (!Settings.SeenNotice) { Notice(app, r); return r; }
-            var p = Ui.Node("Page", r).Fill(24, 16, 24, 16); Ui.Label(p, "G2 Ready", 28, Ui.Overcast100, true).rectTransform.At(0, 1, 0, 0, 300, 36); Ui.Label(p, Str.Get("home.slice"), 16, Ui.Overcast300, false, TextAnchor.MiddleRight).rectTransform.At(1, 1, 0, 0, 420, 36);
-            var main = Ui.Button(p, "", () => app.Drive(Mode.Guided), true); var m = (RectTransform)main.transform; m.anchorMin = new Vector2(0, 1); m.anchorMax = Vector2.one; m.pivot = new Vector2(.5f, 1); m.offsetMin = new Vector2(0, -144); m.offsetMax = new Vector2(0, -48);
-            Ui.Label(m, Str.Get("home.continue"), 26, Ui.Asphalt900, true).rectTransform.Fill(20, 40, 20, 8); Ui.Label(m, Str.Get("home.continue.sub"), 17, Ui.Asphalt900).rectTransform.Fill(20, 10, 20, 52);
-            RectTransform Half(string t, System.Action a, float x0, float x1, float y, float h) { var b = (RectTransform)Ui.Button(p, t, a).transform; b.anchorMin = new Vector2(x0, 1); b.anchorMax = new Vector2(x1, 1); b.pivot = new Vector2(.5f, 1); b.offsetMin = new Vector2(x0 > 0 ? 6 : 0, y - h); b.offsetMax = new Vector2(x1 < 1 ? -6 : 0, y); return b; }
-            Half(Str.Get("home.demo"), () => app.Drive(Mode.Demo), 0, .5f, -156, 60); Half(Str.Get("home.alone"), () => app.Drive(Mode.Alone), .5f, 1, -156, 60);
-            void Toggle(string key, bool v, System.Action flip, float x0, float x1) => Half(Str.Get(key + (v ? ".on" : ".off")), () => { flip(); app.Home(); }, x0, x1, -228, 54);
-            Toggle("set.layout", Settings.LayoutB, () => Settings.LayoutB = !Settings.LayoutB, 0, .5f); Toggle("set.voice", Settings.Voice, () => Settings.Voice = !Settings.Voice, .5f, .75f); Toggle("set.text", Settings.TextScale > 1.1f, () => Settings.TextScale = Settings.TextScale > 1.1f ? 1 : 1.3f, .75f, 1);
-            Ui.Label(p, Str.Get("notice.short"), 13, Ui.Overcast300, false, TextAnchor.LowerLeft).rectTransform.At(0, 0, 0, 0, 760, 20); return r;
+            var r = Ui.Node("Home", canvas).Fill(); if (!Settings.SeenNotice) { Ui.Box("Background", r, Ui.Fade(Ui.Asphalt900, .86f), null).rectTransform.Fill(-200, -200, -200, -200); Notice(app, r); return r; }
+            // Everything to press sits in a panel on the left. The car and the street stay visible on the right.
+            var bg = Ui.Box("Panel", r, Ui.Fade(Ui.Asphalt900, .90f), null).rectTransform; bg.anchorMin = Vector2.zero; bg.anchorMax = new Vector2(.5f, 1); bg.offsetMin = new Vector2(-200, -200); bg.offsetMax = new Vector2(0, 200);
+            var p = Ui.Node("Page", r); p.anchorMin = Vector2.zero; p.anchorMax = new Vector2(.5f, 1); p.offsetMin = new Vector2(16, 10); p.offsetMax = new Vector2(-16, -12); Ui.Label(p, "G2 Ready", 30, Ui.Overcast100, true).rectTransform.At(0, 1, 0, 0, 200, 36); var v = Ui.Label(p, Str.Get("home.slice"), 13, Ui.Overcast300, false, TextAnchor.MiddleRight); v.fontSize = 13; v.rectTransform.At(1, 1, 0, -4, 190, 32);
+            RectTransform Half(string t, System.Action a, float x0, float x1, float y, float h, bool lead = false, float size = 16) { var b = (RectTransform)Ui.Button(p, t, a, lead, size).transform; b.anchorMin = new Vector2(x0, 1); b.anchorMax = new Vector2(x1, 1); b.pivot = new Vector2(.5f, 1); b.offsetMin = new Vector2(x0 > 0 ? 4 : 0, y - h); b.offsetMax = new Vector2(x1 < 1 ? -4 : 0, y); return b; }
+            var m = Half("", () => app.Drive(Mode.Guided), 0, 1, -44, 84, true); Ui.Label(m, Str.Get("home.continue"), 24, Ui.Asphalt900, true, TextAnchor.LowerLeft).rectTransform.Fill(18, 42, 18, 6); Ui.Label(m, Str.Get("home.continue.sub"), 15, Ui.Asphalt900, false, TextAnchor.UpperLeft).rectTransform.Fill(18, 4, 18, 44);
+            Half(Str.Get("home.demo"), () => app.Drive(Mode.Demo), 0, .5f, -136, 54); Half(Str.Get("home.alone"), () => app.Drive(Mode.Alone), .5f, 1, -136, 54);
+            void Toggle(string key, bool on, System.Action flip, float x0, float x1, float y) => Half(Str.Get(key + (on ? ".on" : ".off")), () => { flip(); app.Home(); }, x0, x1, y, 48, false, 14);
+            Toggle("set.layout", Settings.LayoutB, () => Settings.LayoutB = !Settings.LayoutB, 0, .5f, -198); Toggle("set.voice", Settings.Voice, () => Settings.Voice = !Settings.Voice, .5f, 1, -198); Toggle("set.text", Settings.TextScale > 1.1f, () => Settings.TextScale = Settings.TextScale > 1.1f ? 1 : 1.3f, 0, .5f, -254); Toggle("set.fps", Settings.ShowFps, () => app.ShowFps(!Settings.ShowFps), .5f, 1, -254);
+            var n = Ui.Label(p, Str.Get("notice.short"), 11, Ui.Overcast300, false, TextAnchor.LowerLeft); n.fontSize = 11; n.rectTransform.anchorMin = Vector2.zero; n.rectTransform.anchorMax = new Vector2(1, 0); n.rectTransform.pivot = Vector2.zero; n.rectTransform.offsetMin = Vector2.zero; n.rectTransform.offsetMax = new Vector2(0, 16); return r;
         }
         static void Notice(App app, RectTransform r)
         {

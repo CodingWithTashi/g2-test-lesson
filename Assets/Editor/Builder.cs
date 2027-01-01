@@ -18,7 +18,7 @@ public static class Builder
     public static void Setup()
     {
         Directory.CreateDirectory(Gen); Directory.CreateDirectory(Mats); AssetDatabase.Refresh();
-        PlayerSettings.companyName = "G2 Ready"; PlayerSettings.productName = "G2 Ready"; PlayerSettings.bundleVersion = "0.1.0"; PlayerSettings.colorSpace = ColorSpace.Linear;
+        PlayerSettings.companyName = "G2 Ready"; PlayerSettings.productName = "G2 Ready"; PlayerSettings.bundleVersion = "0.2.0"; PlayerSettings.Android.bundleVersionCode = 2; PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
         PlayerSettings.insecureHttpOption = InsecureHttpOption.NotAllowed; PlayerSettings.SplashScreen.showUnityLogo = false;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "ca.g2ready.trainer"); PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "ca.g2ready.trainer");
@@ -33,16 +33,19 @@ public static class Builder
             var data = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(data, rp); ResourceReloader.TryReloadAllNullIn(data, UniversalRenderPipelineAsset.packagePath); EditorUtility.SetDirty(data);
             pipe = UniversalRenderPipelineAsset.Create(data); AssetDatabase.CreateAsset(pipe, pp);
         }
-        pipe.msaaSampleCount = 4; pipe.renderScale = 1; pipe.shadowDistance = 60; pipe.supportsHDR = false; pipe.shadowCascadeCount = 2; pipe.supportsCameraDepthTexture = false; pipe.supportsCameraOpaqueTexture = false; pipe.mainLightShadowmapResolution = 2048; EditorUtility.SetDirty(pipe);
-        GraphicsSettings.defaultRenderPipeline = pipe; for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; }
+        pipe.msaaSampleCount = 4; pipe.renderScale = 1; pipe.shadowDistance = 55; pipe.supportsHDR = true; pipe.colorGradingMode = ColorGradingMode.LowDynamicRange; pipe.shadowCascadeCount = 2; pipe.cascade2Split = .22f; pipe.shadowDepthBias = .8f; pipe.shadowNormalBias = .6f; pipe.supportsCameraDepthTexture = false; pipe.supportsCameraOpaqueTexture = false; pipe.mainLightShadowmapResolution = 2048; EditorUtility.SetDirty(pipe);
+        var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rp); if (!rd.postProcessData) { rd.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset"); EditorUtility.SetDirty(rd); }
+        GraphicsSettings.defaultRenderPipeline = pipe; for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; QualitySettings.realtimeReflectionProbes = true; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; QualitySettings.lodBias = 1.5f; }
 
         Material M(string n, string shader, Action<Material> set) { string p = $"{Mats}/{n}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(Shader.Find(shader)); AssetDatabase.CreateAsset(m, p); } set(m); EditorUtility.SetDirty(m); return m; }
         M("Lit", "Universal Render Pipeline/Lit", m => { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.black); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; });
+        M("LitBump", "Universal Render Pipeline/Lit", m => { m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/G2/Resources/Tex/asphalt_n.png")); m.EnableKeyword("_NORMALMAP"); });
+        M("Leaf", "Universal Render Pipeline/Lit", m => { m.SetFloat("_AlphaClip", 1); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cutoff", .42f); m.SetFloat("_AlphaToMask", 1); m.SetFloat("_Smoothness", 0); m.SetFloat("_Cull", 0); m.SetFloat("_SpecularHighlights", 0); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); m.SetFloat("_EnvironmentReflections", 0); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF"); m.doubleSidedGI = true; m.renderQueue = (int)RenderQueue.AlphaTest; });
         M("Unlit", "Universal Render Pipeline/Unlit", m => m.SetFloat("_Cull", 0));
         M("Cutout", "Universal Render Pipeline/Lit", m => { m.SetFloat("_AlphaClip", 1); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cutoff", .5f); m.SetFloat("_Smoothness", .2f); m.renderQueue = (int)RenderQueue.AlphaTest; });
         M("Fade", "Universal Render Pipeline/Unlit", m => { m.SetFloat("_Surface", 1); m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent; });
         M("WorldText", "GUI/Text Shader", m => { });
-        M("Sky", "Skybox/Procedural", m => { m.SetFloat("_SunSize", .03f); m.SetFloat("_AtmosphereThickness", .75f); m.SetColor("_SkyTint", new Color(.52f, .55f, .58f)); m.SetColor("_GroundColor", new Color(.72f, .77f, .82f)); m.SetFloat("_Exposure", 1.15f); });
+        M("SkyPhoto", "Skybox/Panoramic", m => { m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/G2/Resources/Tex/sky.jpg")); m.SetFloat("_Exposure", 1.15f); m.SetFloat("_Mapping", 1); });
 
         if (!File.Exists(Scene)) { var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); new GameObject("App").AddComponent<G2.Game.App>(); EditorSceneManager.SaveScene(s, Scene); }
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) }; AssetDatabase.SaveAssets();
@@ -63,5 +66,16 @@ public static class Builder
 public sealed class G2Import : AssetPostprocessor
 {
     void OnPreprocessModel() { if (!assetPath.Contains("/G2/")) return; var m = (ModelImporter)assetImporter; m.materialImportMode = ModelImporterMaterialImportMode.None; m.importAnimation = false; m.animationType = ModelImporterAnimationType.None; m.importCameras = m.importLights = false; m.meshCompression = ModelImporterMeshCompression.Off; m.isReadable = true; }
-    void OnPreprocessTexture() { if (!assetPath.Contains("/G2/Resources/Signs")) return; var t = (TextureImporter)assetImporter; t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.anisoLevel = 8; t.mipMapsPreserveCoverage = true; t.npotScale = TextureImporterNPOTScale.None; }
+    void OnPreprocessTexture()
+    {
+        if (assetPath.Contains("/G2/Resources/Icons")) { var i = (TextureImporter)assetImporter; i.alphaIsTransparency = true; i.wrapMode = TextureWrapMode.Clamp; i.textureCompression = TextureImporterCompression.Uncompressed; i.mipmapEnabled = true; return; }
+        if (assetPath.Contains("/G2/Resources/Tex"))
+        {
+            var x = (TextureImporter)assetImporter; string n = Path.GetFileNameWithoutExtension(assetPath); x.anisoLevel = n == "asphalt" || n == "concrete" || n == "grass" ? 8 : 3; x.maxTextureSize = 2048;
+            if (n.EndsWith("_n")) x.textureType = TextureImporterType.NormalMap; else x.alphaIsTransparency = assetPath.EndsWith(".png");
+            if (n.StartsWith("leaves")) { x.mipMapsPreserveCoverage = true; x.alphaTestReferenceValue = .42f; } if (n == "blob" || n.StartsWith("leaves")) x.wrapMode = TextureWrapMode.Clamp; if (n == "sky") x.mipmapEnabled = false; if (n == "treeline") { x.wrapModeU = TextureWrapMode.Repeat; x.wrapModeV = TextureWrapMode.Clamp; }
+            return;
+        }
+        if (!assetPath.Contains("/G2/Resources/Signs")) return; var t = (TextureImporter)assetImporter; t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.anisoLevel = 8; t.mipMapsPreserveCoverage = true; t.npotScale = TextureImporterNPOTScale.None;
+    }
 }

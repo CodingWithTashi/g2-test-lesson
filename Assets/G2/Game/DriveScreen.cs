@@ -30,7 +30,7 @@ namespace G2.Game
             _captionBox = Ui.Box("Caption", root, Ui.Yellow).rectTransform.At(.5f, 1, 0, -58, 330 * Settings.TextScale, 38); _caption = Ui.Label(_captionBox, "", 18, Ui.Asphalt900, true, TextAnchor.MiddleCenter); _caption.rectTransform.Fill(8, 2, 8, 2); _captionBox.gameObject.SetActive(false);
             var sp = Ui.Box("Speed", root, Ui.Fade(Ui.Asphalt900, .72f)).rectTransform.At(.5f, 0, mode == Mode.Alone ? 0 : -34, 8, 104, 54); _speed = Ui.Label(sp, "0", 40, Ui.Overcast100, true, TextAnchor.MiddleRight); _speed.rectTransform.Fill(4, 0, 46, 0); _speed.fontSize = 40; _speed.horizontalOverflow = HorizontalWrapMode.Overflow; var unit = Ui.Label(sp, "km/h", 14, Ui.Overcast300, false, TextAnchor.LowerLeft); unit.fontSize = 14; unit.rectTransform.Fill(62, 12, 0, 0);
             if (mode != Mode.Alone) { _limitSign = Ui.Box("Limit", root, Color.white); _limitSign.rectTransform.At(.5f, 0, 54, 8, 48, 54); var max = Ui.Label(_limitSign.transform, Str.Get("hud.limit"), 11, Ui.Asphalt900, true, TextAnchor.UpperCenter); max.fontSize = 11; max.rectTransform.Fill(0, 0, 0, 5); _limit = Ui.Label(_limitSign.transform, "", 26, Ui.Asphalt900, true, TextAnchor.LowerCenter); _limit.fontSize = 26; _limit.rectTransform.Fill(0, 3, 0, 0); }
-            var p = Ui.Button(root, "II", () => Pause(true), false, 18); ((RectTransform)p.transform).At(0, 1, 8, -8, 48, 48);
+            var p = Ui.Button(root, "", () => Pause(true), false, 18); p.image.color = Ui.Fade(Ui.Asphalt900, .55f); ((RectTransform)p.transform).At(0, 1, 8, -8, 48, 48); Ui.Icon(p.transform, "pause", Ui.Overcast100).rectTransform.Fill(12, 12, 12, 12);
             Capture(ref _b); _a = _b; app.Car.Show(_b, 0, true); app.Actors.Show(_b.Actors); if (mode == Mode.Demo) Say(Str.Get("drive.demo"), false);
         }
 
@@ -66,7 +66,7 @@ namespace G2.Game
                 _a = _b; Session.Step(u); Capture(ref _b); if (Session.Done) _end = 0;
             }
             if (_auto != null) _controls.Mimic(u); else _controls.Applied();
-            var f = _end < 0 ? Blend(_a, _b, _acc / DriveSession.Dt) : _b; f.Look = Session.Looks.Current; _app.Car.Show(f, dt); _app.Car.RefreshMirrors(f.Look); _app.Actors.Show(f.Actors);
+            var f = _end < 0 ? Blend(_a, _b, _acc / DriveSession.Dt) : _b; f.Look = Session.Looks.Current; _app.Car.Show(f, dt); _app.Car.RefreshMirrors(f.Look, _app.Smooth.MirrorEvery); _app.Actors.Show(f.Actors);
             _app.Sound.Drive((float)f.Speed, (float)u.Gas, f.Signal != Signal.Off, f.T); Hud(f, dt);
             if (_end >= 0 && (_end += dt) > (Session.Eval.Ended ? 1.2f : 2.4f)) { _app.Sound.Quiet(); Finished?.Invoke(Session); }
         }
@@ -94,9 +94,9 @@ namespace G2.Game
 
         public void Pause(bool on)
         {
-            if (_end >= 0 || on == _paused) return; _paused = on; _app.Sound.Quiet(); if (!on) { Destroy(_pause.gameObject); return; }
+            if (_end >= 0 || on == _paused) return; _paused = on; AudioListener.pause = on; _app.Sound.Quiet(); if (!on) { Destroy(_pause.gameObject); return; }
             _pause = Ui.Box("Pause", transform, Ui.Fade(Ui.Asphalt900, .94f), null).rectTransform.Fill(); _pause.GetComponent<Image>().raycastTarget = true; Ui.Label(_pause, Str.Get("pause.title"), 28, Ui.Overcast100, true, TextAnchor.MiddleCenter).rectTransform.At(.5f, .5f, 0, 96, 400, 40);
-            ((RectTransform)Ui.Button(_pause, Str.Get("pause.resume"), () => Pause(false), true).transform).At(.5f, .5f, 0, 30, 280, 56); ((RectTransform)Ui.Button(_pause, Str.Get("pause.quit"), () => Quit?.Invoke()).transform).At(.5f, .5f, 0, -38, 280, 56);
+            ((RectTransform)Ui.Button(_pause, Str.Get("pause.resume"), () => Pause(false), true).transform).At(.5f, .5f, 0, 30, 280, 56); ((RectTransform)Ui.Button(_pause, Str.Get("pause.quit"), () => { AudioListener.pause = false; Quit?.Invoke(); }).transform).At(.5f, .5f, 0, -38, 280, 56);
         }
         void OnApplicationPause(bool away) { if (away) Pause(true); }
     }

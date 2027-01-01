@@ -20,7 +20,7 @@ namespace G2.Game
 
         public IEnumerator Run()
         {
-            Time.captureDeltaTime = 1 / 30f; InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; _t = InputSystem.AddDevice<Touchscreen>();
+            Time.captureDeltaTime = 1 / 30f; InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; _t = InputSystem.AddDevice<Touchscreen>(); foreach (var c in new[] { _a.Car.Head, _a.Car.Mirrors[0], _a.Car.Mirrors[1], _a.Car.Mirrors[2] }) c.cullingMask = 0;      // only the controls matter here, so skip drawing the street
             foreach (bool b in new[] { false, true })
             {
                 Settings.SeenNotice = true; Settings.LayoutB = b; _d = _a.Drive(Mode.Alone, 2, Flaw.None, false); var c = _d.Pads; yield return Wait(.5f); Debug.Log("G2 touch layout " + (b ? "B" : "A"));

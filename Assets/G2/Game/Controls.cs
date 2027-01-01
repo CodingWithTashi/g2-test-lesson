@@ -15,7 +15,7 @@ namespace G2.Game
     public sealed class Controls : MonoBehaviour
     {
         enum Kind { Wheel, Gas, Brake, Look, SignalLeft, SignalRight }
-        sealed class Pad { public Kind Kind; public Look Tap, Hold; public RectTransform Rect; public Image Face, Ring; public Text Word; public int Finger = -1; public Vector2 Start; public double Since; public float Raw0; }
+        sealed class Pad { public Kind Kind; public Look Tap, Hold; public RectTransform Rect; public Image Face, Ring; public Text Word; public Image Icon; public int Finger = -1; public Vector2 Start; public double Since; public float Raw0; }
 
         const double TapGlance = .75, HoldAfter = .28, PedalHold = 1.0, Handover = .3;
         readonly List<Pad> _pads = new List<Pad>(); readonly ThumbWheel _wheel = new ThumbWheel(); readonly HashSet<int> _mine = new HashSet<int>();
@@ -30,38 +30,41 @@ namespace G2.Game
 
         Pad Add(Transform root, Kind k, string text, float ax, float ay, float x, float y, float w, float h, Look tap = Look.Ahead, Look hold = Look.Ahead)
         {
-            var ring = Ui.Box("Edge", root, Ui.Yellow); ring.rectTransform.At(ax, ay, x + (ax > .5f ? 4 : -4), y - 4, w + 8, h + 8); ring.enabled = false;
-            var f = Ui.Box(k + " " + tap, root, Ui.Fade(Ui.Asphalt900, .58f)); f.rectTransform.At(ax, ay, x, y, w, h);
-            var t = Ui.Label(f.transform, text, 14, Ui.Overcast100, true, TextAnchor.MiddleCenter); t.rectTransform.Fill(2, 2, 2, 2); t.fontSize = 14; t.supportRichText = true; t.lineSpacing = .9f;
+            var ring = Ui.Box("Edge", root, Ui.Yellow); ring.rectTransform.At(ax, ay, x + (ax > .5f ? 4 : -4), y - 4, w + 8, h + 8); ring.enabled = false; ring.pixelsPerUnitMultiplier = 2.4f;
+            var f = Ui.Box(k + " " + tap, root, Ui.Fade(Ui.Asphalt900, .5f)); f.rectTransform.At(ax, ay, x, y, w, h); f.pixelsPerUnitMultiplier = 2.6f;
+            var t = Ui.Label(f.transform, text, 12, Ui.Overcast100, true, TextAnchor.LowerCenter); t.rectTransform.Fill(1, 4, 1, 2); t.fontSize = 12; t.lineSpacing = .9f;
             var p = new Pad { Kind = k, Tap = tap, Hold = hold == Look.Ahead ? tap : hold, Rect = f.rectTransform, Face = f, Ring = ring, Word = t }; _pads.Add(p); return p;
+        }
+        Pad See(Transform root, string icon, bool mirrored, string text, float ax, float x, float y, float w, float h, Look tap, Look hold = Look.Ahead)
+        {
+            var p = Add(root, Kind.Look, Str.Get(text), ax, 0, x, y, w, h, tap, hold); p.Icon = Ui.Icon(p.Rect, icon, Ui.Overcast100, mirrored); p.Icon.rectTransform.Fill(4, 17, 4, 4); return p;
         }
 
         void Layout(RectTransform r, bool b)
         {
             // Wheel, bottom left, with the signal stalk directly above it.
-            var w = Add(r, Kind.Wheel, "", 0, 0, 8, 6, 172, 132); w.Face.color = Ui.Fade(Ui.Asphalt900, .28f);
-            _wheelArt = Ui.Box("Rim", w.Rect, Ui.Overcast100, "ring").rectTransform; _wheelArt.At(.5f, .5f, 0, 0, 118, 118); Ui.Box("Hub", _wheelArt, Ui.Overcast100, "round").rectTransform.At(.5f, .5f, 0, 0, 104, 10); Ui.Box("Top", _wheelArt, Ui.Yellow, "round").rectTransform.At(.5f, 1, 0, -2, 12, 14);
-            Add(r, Kind.SignalLeft, "", 0, 0, 8, 144, 84, 64); Add(r, Kind.SignalRight, "", 0, 0, 96, 144, 84, 64);
-            foreach (var p in _pads) if (p.Kind >= Kind.SignalLeft) { var a = Ui.Box("Arrow", p.Rect, Ui.Overcast100, "arrow"); a.rectTransform.At(.5f, .5f, 0, 0, 34, 34); if (p.Kind == Kind.SignalLeft) a.rectTransform.localScale = new Vector3(1, 1, 1); else a.rectTransform.localScale = new Vector3(-1, 1, 1); }
+            var w = Add(r, Kind.Wheel, "", 0, 0, 8, 6, 172, 132); w.Face.color = Ui.Fade(Ui.Asphalt900, .22f);
+            _wheelArt = Ui.Icon(w.Rect, "wheel", Ui.Fade(Ui.Overcast100, .92f)).rectTransform; _wheelArt.At(.5f, .5f, 0, 0, 124, 124); Ui.Box("Top", _wheelArt, Ui.Yellow, "round").rectTransform.At(.5f, 1, 0, -4, 10, 12);
+            Add(r, Kind.SignalLeft, "", 0, 0, 8, 144, 84, 56); Add(r, Kind.SignalRight, "", 0, 0, 96, 144, 84, 56);
+            foreach (var p in _pads) if (p.Kind >= Kind.SignalLeft) { p.Icon = Ui.Box("Arrow", p.Rect, Ui.Overcast100, "arrow"); p.Icon.rectTransform.At(.5f, .5f, 0, 0, 36, 36); p.Icon.rectTransform.localScale = new Vector3(p.Kind == Kind.SignalLeft ? 1 : -1, 1, 1); }
             // Pedals, bottom right. The brake is larger and nearer the middle, as in a car.
-            var br = Add(r, Kind.Brake, "Brake", 1, 0, -80, 6, 100, 138); _brakeFill = Level(br, Ui.Overcast300);
-            var g = Add(r, Kind.Gas, "Gas", 1, 0, -8, 6, 66, 138); _gasFill = Level(g, Ui.Overcast300);
+            var br = Add(r, Kind.Brake, Str.Get("pad.brake"), 1, 0, -80, 6, 104, 138); _brakeFill = Level(br, Mat.Hex(0xE2574C)); br.Icon = Ui.Icon(br.Rect, "brake", Ui.Overcast100); br.Icon.rectTransform.Fill(12, 24, 12, 8);
+            var g = Add(r, Kind.Gas, Str.Get("pad.gas"), 1, 0, -8, 6, 66, 138); _gasFill = Level(g, Mat.Hex(0x4FB477)); g.Icon = Ui.Icon(g.Rect, "gas", Ui.Overcast100); g.Icon.rectTransform.Fill(0, 24, 0, 8);
 
-            string mi = Str.Get("pad.mirror");
             if (!b)
             {
-                Add(r, Kind.Look, Str.Get("pad.lshoulder"), 0, 0, 8, 214, 84, 72, Look.LeftSide, Look.LeftShoulder); Add(r, Kind.Look, mi, 0, 0, 96, 214, 84, 72, Look.LeftMirror);
-                Add(r, Kind.Look, Str.Get("pad.rshoulder"), 1, 0, -8, 150, 84, 72, Look.RightSide, Look.RightShoulder); Add(r, Kind.Look, mi, 1, 0, -96, 150, 84, 72, Look.RightMirror); Add(r, Kind.Look, Str.Get("pad.centre"), 1, 0, -8, 228, 172, 56, Look.CentreMirror);
+                See(r, "shoulder", false, "pad.lshoulder", 0, 8, 206, 84, 76, Look.LeftSide, Look.LeftShoulder); See(r, "mirror", false, "pad.mirror", 0, 96, 206, 84, 76, Look.LeftMirror);
+                See(r, "shoulder", true, "pad.rshoulder", 1, -8, 150, 84, 76, Look.RightSide, Look.RightShoulder); See(r, "mirror", true, "pad.mirror", 1, -96, 150, 84, 76, Look.RightMirror); See(r, "centre", false, "pad.centre", 1, -8, 232, 172, 58, Look.CentreMirror);
             }
             else
             {
-                Add(r, Kind.Look, Str.Get("pad.lshoulder"), 1, 0, -96, 150, 84, 64, Look.LeftSide, Look.LeftShoulder); Add(r, Kind.Look, Str.Get("pad.rshoulder"), 1, 0, -8, 150, 84, 64, Look.RightSide, Look.RightShoulder);
-                Add(r, Kind.Look, Str.Get("pad.lmirror"), 1, 0, -144, 222, 64, 64, Look.LeftMirror); Add(r, Kind.Look, Str.Get("pad.centre"), 1, 0, -76, 222, 64, 64, Look.CentreMirror); Add(r, Kind.Look, Str.Get("pad.rmirror"), 1, 0, -8, 222, 64, 64, Look.RightMirror);
+                See(r, "shoulder", false, "pad.lshoulder", 1, -96, 150, 84, 68, Look.LeftSide, Look.LeftShoulder); See(r, "shoulder", true, "pad.rshoulder", 1, -8, 150, 84, 68, Look.RightSide, Look.RightShoulder);
+                See(r, "mirror", false, "pad.lmirror", 1, -144, 224, 64, 64, Look.LeftMirror); See(r, "centre", false, "pad.cmirror", 1, -76, 224, 64, 64, Look.CentreMirror); See(r, "mirror", true, "pad.rmirror", 1, -8, 224, 64, 64, Look.RightMirror);
             }
         }
         static Image Level(Pad p, Color c)
         {
-            var i = Ui.Box("Level", p.Rect, Ui.Fade(c, .55f)); i.transform.SetAsFirstSibling(); i.rectTransform.anchorMin = Vector2.zero; i.rectTransform.anchorMax = new Vector2(1, 0); i.rectTransform.offsetMin = i.rectTransform.offsetMax = Vector2.zero; return i;
+            var i = Ui.Box("Level", p.Rect, Ui.Fade(c, .75f)); i.pixelsPerUnitMultiplier = 2.6f; i.transform.SetAsFirstSibling(); i.rectTransform.anchorMin = Vector2.zero; i.rectTransform.anchorMax = new Vector2(1, 0); i.rectTransform.offsetMin = i.rectTransform.offsetMax = Vector2.zero; return i;
         }
 
         /// <summary>Lights up the next control while a skill is new.</summary>
@@ -167,7 +170,7 @@ namespace G2.Game
             foreach (var p in _pads)
             {
                 if (p.Kind == Kind.Wheel) continue; bool on = p.Finger >= 0 || p.Kind == Kind.SignalLeft && _stalk == Signal.Left || p.Kind == Kind.SignalRight && _stalk == Signal.Right;
-                bool lit = on && p.Kind >= Kind.Look; p.Face.color = lit ? Ui.Fade(Ui.Yellow, .92f) : p.Ring.enabled ? Ui.Asphalt900 : Ui.Fade(Ui.Asphalt900, .58f); p.Word.color = lit ? Ui.Asphalt900 : Ui.Overcast100;
+                bool lit = on && p.Kind >= Kind.Look; p.Face.color = lit ? Ui.Fade(Ui.Yellow, .92f) : p.Ring.enabled ? Ui.Asphalt900 : Ui.Fade(Ui.Asphalt900, .5f); p.Word.color = lit ? Ui.Asphalt900 : Ui.Overcast100; if (p.Icon) p.Icon.color = p.Word.color;
             }
         }
         /// <summary>For the demonstration, show what the driver is doing on the same controls.</summary>

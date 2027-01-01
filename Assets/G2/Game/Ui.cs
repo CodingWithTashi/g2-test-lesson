@@ -44,6 +44,12 @@ namespace G2.Game
             }
         }
 
+        /// <summary>A control picture drawn by art/icons.py.</summary>
+        public static Image Icon(Transform parent, string name, Color c, bool mirrored = false)
+        {
+            if (!Shapes.TryGetValue("icon:" + name, out var s) || !s) { var t = Resources.Load<Texture2D>("Icons/" + name); Shapes["icon:" + name] = s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect); }
+            var i = Node("Icon " + name, parent).gameObject.AddComponent<Image>(); i.sprite = s; i.color = c; i.raycastTarget = false; i.preserveAspect = true; if (mirrored) i.rectTransform.localScale = new Vector3(-1, 1, 1); return i;
+        }
         public static RectTransform Node(string name, Transform parent)
         {
             var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(parent, false); return r;
@@ -81,6 +87,9 @@ namespace G2.Game
         public static float Sensitivity { get => F("sens", 1); set => F("sens", value, 0); }
         public static bool Voice { get => F("voice", 1) > .5f; set => F("voice", value ? 1 : 0, 0); }
         public static bool ReducedMotion { get => F("motion", 0) > .5f; set => F("motion", value ? 1 : 0, 0); }
+        public static bool ShowFps { get => F("fps", 0) > .5f; set => F("fps", value ? 1 : 0, 0); }
+        /// <summary>How much picture detail this phone had to give up to stay smooth. 0 is none.</summary>
+        public static int Quality { get => Mathf.Clamp((int)F("quality", 0), 0, 4); set => F("quality", value, 0); }
         public static bool SeenNotice { get => F("notice", 0) > .5f; set => F("notice", value ? 1 : 0, 0); }
     }
 

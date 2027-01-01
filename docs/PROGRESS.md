@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 2026-12-31.
+Last updated 2027-01-01.
 
 ## Done
 - Spec saved. Rules and route data written, with sources read on 2026-12-31. `docs/RULES.md` and `docs/ROUTE_SIGN_CHECKLIST.md` are generated from them.
@@ -11,18 +11,20 @@ Last updated 2026-12-31.
 - Unity Personal licence is active on the cloud machine (owner accepted the terms and signed in on 2026-12-31). A new machine needs both again.
 - **Phase 0 done:** one command builds the APK. Not opened on a device yet.
 - **Phase 1 built, waiting for the owner's feedback on the controls.** `G2Ready-v0.1.0.apk`, 37 MB, ARM64, API 26 to 36, no device permissions. One block: stop sign, right turn, lane change, debrief with replay. Controls A and B, voice, large text, watch, guided and alone modes.
+- **v0.2.0: look and feel rebuilt**, after the owner called v0.1 very bad. New cars, cabin, houses, trees, textures, sky, reflections, colour grading, icon controls, engine and traffic sound, body movement, home screen with the car, automatic picture detail, frame rate display.
+- Owner installed v0.1.0 on an Android phone, so it opens and runs there. No details yet.
 
 ## Tested, and how
 - 38 core tests (`dotnet test core-tests`).
-- Desktop copy of the same game on Linux: a scripted driver ran from start to debrief at 20:9 (`-g2shots=<dir> -g2dpi=280`) and the pictures were inspected. The first seconds were also checked at 4:3 with large text and Controls B (`-g2b`).
+- Desktop copy of the same game on Linux: a scripted driver ran from start to debrief at 20:9 (`-g2shots=<dir> -g2dpi=280`) and the pictures were inspected, last for v0.2.0. The first seconds were also checked at 4:3 with large text and Controls B (`-g2b`).
 - Thumb controls with synthetic fingers: 38 of 38 checks (`-g2touch`).
-- **Not tested:** any phone. Frame rate, heat, real thumbs, phone voice, touch feedback, notches, calls and app switching, sound (this machine has no audio device).
+- **Not tested:** v0.2.0 on any phone. Frame rate, the automatic detail steps, heat, real thumbs, phone voice, touch feedback, notches, calls and app switching, sound (this machine has no audio device).
 
 ## Waiting for the owner
-- Try the APK on an Android phone and give feedback on the controls. The brief says to stop here until then.
+- Try v0.2.0, switch "Frame rate" on, and report the numbers, the phone model and what still feels wrong.
 
 ## Next
-1. Fix what the feedback shows. Choose Controls A or B. Measure frame rate and mirror cost on the phone.
+1. Fix what the feedback shows. Choose Controls A or B.
 2. Measure lane-keeping error and missed looks for A and B, as the brief asks. Not done yet.
 3. Then Phase 2, starting with lessons 0 to 4.
 
@@ -34,7 +36,8 @@ Last updated 2026-12-31.
 - The APK is signed with this machine's debug key. An APK from another machine will not install over it, so uninstall first. A fixed release key is a Phase 6 job and needs the owner.
 
 ## Known issues
-- Nothing has run on a phone.
+- The street map is still one block. Driveways cross the curb without a lowered edge.
+- Joined meshes and textures need more memory than v0.1. Not measured on a phone.
 - The core covers one stop sign, one right turn and one lane change. Signals, left turns, all-way stops, pedestrians and parking are not written.
 - Every scoring threshold marked `game_estimate` in RULES.md needs tuning with real players.
 - The core has no crash physics: a wheel past the curb is recorded, but the car is not pushed back.
